@@ -1,6 +1,13 @@
 # Compiler-owned delivery; no JavaScript post-minifier or export rewriting.
 [policy]
 version = 3
+
+[policy.tactics]
+# Permit one-time constant-table decoding for smaller downloads.
+# Runtime reads must not acquire recurring reconstruction work.
+startup-reconstruction = "on"
+recurring-reconstruction = "off"
+string-array-packing = "off"
 [javascript]
 priority = "size-first"
 # Assumes unpatched platform builtins; disable when consumers replace them.
@@ -24,13 +31,15 @@ properties = true
 pool_strings = false
 
 # Public/extern keys are preserved in every build; effort controls search, not ABI.
+[policy.resources]
+logical_work = 2000000000
 
+[execution]
+jobs = 1
 
 [delivery]
 mode = "single"
 host_modules = "embed"
 entry_names = "index.mjs"
 [delivery.entries]
-index = "/home/azureuser/lilscript-rebuild-reports/2026-10-03-site-refresh/ports/mdast-util-from-markdownlil/src/entry.lil"
-[execution]
-jobs = 1
+index = "../../src/entry.lil"
