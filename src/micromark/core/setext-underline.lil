@@ -1,4 +1,4 @@
-import { arrLen, call0, call1, copyPoint, isEof, makeNamedConstruct, objGet, push, undef } from "../host.lil";
+import { arrLen, call0, call1, copyPoint, isEof, makeNamedConstruct, push, undef } from "../host.lil";
 import { factorySpace } from "../factory-space.lil";
 import { markdownLineEnding, markdownSpace } from "../util-character.lil";
 import { tContent, tDefinition, tLineEnding, tLinePrefix, tLineSuffix, tParagraph, tSetextHeading, tSetextHeadingLine, tSetextHeadingLineSequence, tSetextHeadingText } from "../symbol/types.lil";
@@ -14,26 +14,26 @@ JsValue resolveToSetextUnderline = JS.method2((JsValue _self, JsValue events, Js
       break;
     }
     if (events[index][0] == "enter") {
-      if (objGet(events[index][1], "type") == tContent) {
+      if (JS.get(events[index][1], "type") == tContent) {
         content = index;
         break;
       }
-      if (objGet(events[index][1], "type") == tParagraph) {
+      if (JS.get(events[index][1], "type") == tParagraph) {
         text = index;
       }
     } else {
-      if (objGet(events[index][1], "type") == tContent) {
+      if (JS.get(events[index][1], "type") == tContent) {
         JS.call(JS.get(events, "splice"), events, index, 1);
       }
-      if (!definition.truthy() && objGet(events[index][1], "type") == tDefinition) {
+      if (!definition.truthy() && JS.get(events[index][1], "type") == tDefinition) {
         definition = index;
       }
     }
   }
   JsValue heading = JS.object();
   JS.set(heading, "type", tSetextHeading);
-  JS.set(heading, "start", copyPoint(objGet(events[content][1], "start")));
-  JS.set(heading, "end", copyPoint(objGet(events[arrLen(events) - 1][1], "end")));
+  JS.set(heading, "start", copyPoint(JS.get(events[content][1], "start")));
+  JS.set(heading, "end", copyPoint(JS.get(events[arrLen(events) - 1][1], "end")));
   JS.set(events[text][1], "type", tSetextHeadingText);
   if (definition.truthy()) {
     JsValue enterH = JS.array();
@@ -46,7 +46,7 @@ JsValue resolveToSetextUnderline = JS.method2((JsValue _self, JsValue events, Js
     exitC[1] = events[content][1];
     exitC[2] = context;
     JS.call(JS.get(events, "splice"), events, JS.number(definition) + 1.0, 0, exitC);
-    JS.set(events[content][1], "end", copyPoint(objGet(events[definition][1], "end")));
+    JS.set(events[content][1], "end", copyPoint(JS.get(events[definition][1], "end")));
   } else {
     events[content][1] = heading;
   }
@@ -63,18 +63,18 @@ JsValue tokenizeSetextUnderline = JS.method3((JsValue self, JsValue effects, JsV
 
   JsValue after = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code) || markdownLineEnding(code)) {
-      call1(objGet(effects, "exit"), effects, tSetextHeadingLine);
+      call1(JS.get(effects, "exit"), effects, tSetextHeadingLine);
       return call1(ok, undef(), code);
     }
     return call1(nok, undef(), code);
   });
 
   JsValue inside = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "marker")) {
-      call1(objGet(effects, "consume"), effects, code);
+    if (code == JS.get(st, "marker")) {
+      call1(JS.get(effects, "consume"), effects, code);
       return inside;
     }
-    call1(objGet(effects, "exit"), effects, tSetextHeadingLineSequence);
+    call1(JS.get(effects, "exit"), effects, tSetextHeadingLineSequence);
     if (markdownSpace(code)) {
       return call1(factorySpace(effects, after, tLineSuffix, undef()), undef(), code);
     }
@@ -82,27 +82,27 @@ JsValue tokenizeSetextUnderline = JS.method3((JsValue self, JsValue effects, JsV
   });
 
   JsValue before = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tSetextHeadingLineSequence);
+    call1(JS.get(effects, "enter"), effects, tSetextHeadingLineSequence);
     return call1(inside, undef(), code);
   });
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
-    int index = arrLen(objGet(self, "events"));
+    int index = arrLen(JS.get(self, "events"));
     bool paragraph = false;
     while (true) {
       index = index - 1;
       if (index < 0) {
         break;
       }
-      string typ = JS.string(objGet(objGet(self, "events")[index][1], "type"));
+      string typ = JS.string(JS.get(JS.get(self, "events")[index][1], "type"));
       if (typ != tLineEnding && typ != tLinePrefix && typ != tContent) {
         paragraph = typ == tParagraph;
         break;
       }
     }
-    JsValue lazy = objGet(objGet(self, "parser"), "lazy")[objGet(call0(objGet(self, "now"), self), "line")];
-    if (!lazy.truthy() && (objGet(self, "interrupt").truthy() || paragraph)) {
-      call1(objGet(effects, "enter"), effects, tSetextHeadingLine);
+    JsValue lazy = JS.get(JS.get(self, "parser"), "lazy")[JS.get(call0(JS.get(self, "now"), self), "line")];
+    if (!lazy.truthy() && (JS.get(self, "interrupt").truthy() || paragraph)) {
+      call1(JS.get(effects, "enter"), effects, tSetextHeadingLine);
       JS.set(st, "marker", code);
       return call1(before, undef(), code);
     }

@@ -1,4 +1,4 @@
-import { hasOwn, isNullish, jsString, objGet } from "./micromark/host.lil";
+import { hasOwn, isNullish, jsString } from "./micromark/host.lil";
 
 string indexPart(JsValue value) {
   if (value.truthy() && JS.typeOf(value) == "number") {
@@ -11,14 +11,14 @@ string pointPart(JsValue pt) {
   if (isNullish(pt)) {
     return indexPart(JS.undefined()) + ":" + indexPart(JS.undefined());
   }
-  return indexPart(objGet(pt, "line")) + ":" + indexPart(objGet(pt, "column"));
+  return indexPart(JS.get(pt, "line")) + ":" + indexPart(JS.get(pt, "column"));
 }
 
 string positionPart(JsValue pos) {
   if (isNullish(pos)) {
     return pointPart(JS.undefined()) + "-" + pointPart(JS.undefined());
   }
-  return pointPart(objGet(pos, "start")) + "-" + pointPart(objGet(pos, "end"));
+  return pointPart(JS.get(pos, "start")) + "-" + pointPart(JS.get(pos, "end"));
 }
 
 export string stringifyPosition(JsValue value) {
@@ -26,7 +26,7 @@ export string stringifyPosition(JsValue value) {
     return "";
   }
   if (hasOwn(value, "position") || hasOwn(value, "type")) {
-    return positionPart(objGet(value, "position"));
+    return positionPart(JS.get(value, "position"));
   }
   if (hasOwn(value, "start") || hasOwn(value, "end")) {
     return positionPart(value);

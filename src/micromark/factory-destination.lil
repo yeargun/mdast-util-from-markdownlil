@@ -1,4 +1,4 @@
-import { call1, call2, objGet } from "./host.lil";
+import { call1, call2 } from "./host.lil";
 import { asciiControl, markdownLineEnding, markdownLineEndingOrSpace } from "./util-character.lil";
 import { cLessThan, codeEq } from "./symbol/codes.lil";
 import { isEof } from "./host.lil";
@@ -31,22 +31,22 @@ export JsValue factoryDestination(
 
   JsValue enclosedEscape = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cLessThan) || codeEq(code, 62) || codeEq(code, 92)) {
-      call1(objGet(effects, "consume"), effects, code);
-      return objGet(st, "enclosed");
+      call1(JS.get(effects, "consume"), effects, code);
+      return JS.get(st, "enclosed");
     }
-    return call1(objGet(st, "enclosed"), JS.undefined(), code);
+    return call1(JS.get(st, "enclosed"), JS.undefined(), code);
   });
 
   JsValue enclosed = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, 62)) {
-      call1(objGet(effects, "exit"), effects, tChunkString);
-      call1(objGet(effects, "exit"), effects, stringType);
-      return call1(objGet(st, "enclosedBefore"), JS.undefined(), code);
+      call1(JS.get(effects, "exit"), effects, tChunkString);
+      call1(JS.get(effects, "exit"), effects, stringType);
+      return call1(JS.get(st, "enclosedBefore"), JS.undefined(), code);
     }
     if (isEof(code) || codeEq(code, 60) || markdownLineEnding(code)) {
       return call1(nok, JS.undefined(), code);
     }
-    call1(objGet(effects, "consume"), effects, code);
+    call1(JS.get(effects, "consume"), effects, code);
     if (codeEq(code, 92)) {
       return enclosedEscape;
     }
@@ -55,49 +55,49 @@ export JsValue factoryDestination(
 
   JsValue enclosedBefore = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, 62)) {
-      call1(objGet(effects, "enter"), effects, literalMarkerType);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, literalMarkerType);
-      call1(objGet(effects, "exit"), effects, literalType);
-      call1(objGet(effects, "exit"), effects, typ);
+      call1(JS.get(effects, "enter"), effects, literalMarkerType);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, literalMarkerType);
+      call1(JS.get(effects, "exit"), effects, literalType);
+      call1(JS.get(effects, "exit"), effects, typ);
       return ok;
     }
-    call1(objGet(effects, "enter"), effects, stringType);
-    call2(objGet(effects, "enter"), effects, tChunkString, chunkStringFields());
+    call1(JS.get(effects, "enter"), effects, stringType);
+    call2(JS.get(effects, "enter"), effects, tChunkString, chunkStringFields());
     return call1(enclosed, JS.undefined(), code);
   });
 
   JsValue rawEscape = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, 40) || codeEq(code, 41) || codeEq(code, 92)) {
-      call1(objGet(effects, "consume"), effects, code);
-      return objGet(st, "raw");
+      call1(JS.get(effects, "consume"), effects, code);
+      return JS.get(st, "raw");
     }
-    return call1(objGet(st, "raw"), JS.undefined(), code);
+    return call1(JS.get(st, "raw"), JS.undefined(), code);
   });
 
   JsValue raw = JS.method1((JsValue _s, JsValue code) => {
-    int balance = JS.number(objGet(st, "balance")).toInt();
+    int balance = JS.number(JS.get(st, "balance")).toInt();
     if (balance == 0 && (isEof(code) || codeEq(code, 41) || markdownLineEndingOrSpace(code))) {
-      call1(objGet(effects, "exit"), effects, tChunkString);
-      call1(objGet(effects, "exit"), effects, stringType);
-      call1(objGet(effects, "exit"), effects, rawType);
-      call1(objGet(effects, "exit"), effects, typ);
+      call1(JS.get(effects, "exit"), effects, tChunkString);
+      call1(JS.get(effects, "exit"), effects, stringType);
+      call1(JS.get(effects, "exit"), effects, rawType);
+      call1(JS.get(effects, "exit"), effects, typ);
       return call1(ok, JS.undefined(), code);
     }
     if (JS.number(balance) < limit && codeEq(code, 40)) {
-      call1(objGet(effects, "consume"), effects, code);
+      call1(JS.get(effects, "consume"), effects, code);
       JS.set(st, "balance", balance + 1);
       return raw;
     }
     if (codeEq(code, 41)) {
-      call1(objGet(effects, "consume"), effects, code);
+      call1(JS.get(effects, "consume"), effects, code);
       JS.set(st, "balance", balance - 1);
       return raw;
     }
     if (isEof(code) || codeEq(code, 32) || codeEq(code, 40) || asciiControl(code)) {
       return call1(nok, JS.undefined(), code);
     }
-    call1(objGet(effects, "consume"), effects, code);
+    call1(JS.get(effects, "consume"), effects, code);
     if (codeEq(code, 92)) {
       return rawEscape;
     }
@@ -106,20 +106,20 @@ export JsValue factoryDestination(
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, 60)) {
-      call1(objGet(effects, "enter"), effects, typ);
-      call1(objGet(effects, "enter"), effects, literalType);
-      call1(objGet(effects, "enter"), effects, literalMarkerType);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, literalMarkerType);
+      call1(JS.get(effects, "enter"), effects, typ);
+      call1(JS.get(effects, "enter"), effects, literalType);
+      call1(JS.get(effects, "enter"), effects, literalMarkerType);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, literalMarkerType);
       return enclosedBefore;
     }
     if (isEof(code) || codeEq(code, 32) || codeEq(code, 41) || asciiControl(code)) {
       return call1(nok, JS.undefined(), code);
     }
-    call1(objGet(effects, "enter"), effects, typ);
-    call1(objGet(effects, "enter"), effects, rawType);
-    call1(objGet(effects, "enter"), effects, stringType);
-    call2(objGet(effects, "enter"), effects, tChunkString, chunkStringFields());
+    call1(JS.get(effects, "enter"), effects, typ);
+    call1(JS.get(effects, "enter"), effects, rawType);
+    call1(JS.get(effects, "enter"), effects, stringType);
+    call2(JS.get(effects, "enter"), effects, tChunkString, chunkStringFields());
     return call1(raw, JS.undefined(), code);
   });
 

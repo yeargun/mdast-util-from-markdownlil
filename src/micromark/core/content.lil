@@ -1,4 +1,4 @@
-import { arrLen, call1, call2, call3, includesStr, isEof, jsString, makeConstruct, objGet, undef } from "../host.lil";
+import { arrLen, call1, call2, call3, includesStr, isEof, jsString, makeConstruct, undef } from "../host.lil";
 import { factorySpace } from "../factory-space.lil";
 import { markdownLineEnding } from "../util-character.lil";
 import { subtokenize } from "../util-subtokenize.lil";
@@ -15,20 +15,20 @@ JsValue tokenizeContinuation = JS.method3((JsValue self, JsValue effects, JsValu
     if (isEof(code) || markdownLineEnding(code)) {
       return call1(nok, undef(), code);
     }
-    JsValue events = objGet(self, "events");
+    JsValue events = JS.get(self, "events");
     JsValue tail = events[arrLen(events) - 1];
-    bool disabled = includesStr(objGet(objGet(objGet(self, "parser"), "constructs"), "disable")["null"], "codeIndented");
-    if (!disabled && tail.truthy() && objGet(tail[1], "type") == tLinePrefix && jsString(call2(objGet(tail[2], "sliceSerialize"), tail[2], tail[1], true)).length >= kTabSize) {
+    bool disabled = includesStr(JS.get(JS.get(JS.get(self, "parser"), "constructs"), "disable")["null"], "codeIndented");
+    if (!disabled && tail.truthy() && JS.get(tail[1], "type") == tLinePrefix && jsString(call2(JS.get(tail[2], "sliceSerialize"), tail[2], tail[1], true)).length >= kTabSize) {
       return call1(ok, undef(), code);
     }
-    return call1(call3(objGet(effects, "interrupt"), effects, objGet(objGet(self, "parser"), "constructs")["flow"], nok, ok), undef(), code);
+    return call1(call3(JS.get(effects, "interrupt"), effects, JS.get(JS.get(self, "parser"), "constructs")["flow"], nok, ok), undef(), code);
   });
 
   JsValue startLookahead = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "exit"), effects, tChunkContent);
-    call1(objGet(effects, "enter"), effects, tLineEnding);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tLineEnding);
+    call1(JS.get(effects, "exit"), effects, tChunkContent);
+    call1(JS.get(effects, "enter"), effects, tLineEnding);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tLineEnding);
     return factorySpace(effects, prefixed, tLinePrefix, undef());
   });
 
@@ -44,38 +44,38 @@ JsValue tokenizeContent = JS.method3((JsValue _self, JsValue effects, JsValue ok
 
   JsValue chunkInside = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code)) {
-      return call1(objGet(st, "contentEnd"), undef(), code);
+      return call1(JS.get(st, "contentEnd"), undef(), code);
     }
     if (markdownLineEnding(code)) {
-      return call1(call3(objGet(effects, "check"), effects, continuationConstruct, objGet(st, "contentContinue"), objGet(st, "contentEnd")), undef(), code);
+      return call1(call3(JS.get(effects, "check"), effects, continuationConstruct, JS.get(st, "contentContinue"), JS.get(st, "contentEnd")), undef(), code);
     }
-    call1(objGet(effects, "consume"), effects, code);
+    call1(JS.get(effects, "consume"), effects, code);
     return chunkInside;
   });
 
   JsValue contentEnd = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "exit"), effects, tChunkContent);
-    call1(objGet(effects, "exit"), effects, tContent);
+    call1(JS.get(effects, "exit"), effects, tChunkContent);
+    call1(JS.get(effects, "exit"), effects, tContent);
     return call1(ok, undef(), code);
   });
 
   JsValue contentContinue = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tChunkContent);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tChunkContent);
     JsValue fields = JS.object();
     JS.set(fields, "contentType", kContentTypeContent);
-    JS.set(fields, "previous", objGet(st, "previous"));
-    JsValue next = call2(objGet(effects, "enter"), effects, tChunkContent, fields);
-    JS.set(objGet(st, "previous"), "next", next);
+    JS.set(fields, "previous", JS.get(st, "previous"));
+    JsValue next = call2(JS.get(effects, "enter"), effects, tChunkContent, fields);
+    JS.set(JS.get(st, "previous"), "next", next);
     JS.set(st, "previous", next);
     return chunkInside;
   });
 
   JsValue chunkStart = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tContent);
+    call1(JS.get(effects, "enter"), effects, tContent);
     JsValue fields = JS.object();
     JS.set(fields, "contentType", kContentTypeContent);
-    JS.set(st, "previous", call2(objGet(effects, "enter"), effects, tChunkContent, fields));
+    JS.set(st, "previous", call2(JS.get(effects, "enter"), effects, tChunkContent, fields));
     return call1(chunkInside, undef(), code);
   });
 

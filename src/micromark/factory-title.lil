@@ -1,4 +1,4 @@
-import { call1, call2, objGet } from "./host.lil";
+import { call1, call2 } from "./host.lil";
 import { factorySpace } from "./factory-space.lil";
 import { markdownLineEnding } from "./util-character.lil";
 import { cApostrophe, cBackslash, cLeftParenthesis, cQuotationMark, cRightParenthesis, codeEq } from "./symbol/codes.lil";
@@ -10,19 +10,19 @@ export JsValue factoryTitle(JsValue effects, JsValue ok, JsValue nok, JsValue ty
   JsValue st = JS.object();
 
   JsValue escape = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "marker") || codeEq(code, cBackslash)) {
-      call1(objGet(effects, "consume"), effects, code);
-      return objGet(st, "inside");
+    if (code == JS.get(st, "marker") || codeEq(code, cBackslash)) {
+      call1(JS.get(effects, "consume"), effects, code);
+      return JS.get(st, "inside");
     }
-    return call1(objGet(st, "inside"), JS.undefined(), code);
+    return call1(JS.get(st, "inside"), JS.undefined(), code);
   });
 
   JsValue inside = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "marker") || isEof(code) || markdownLineEnding(code)) {
-      call1(objGet(effects, "exit"), effects, tChunkString);
-      return call1(objGet(st, "atBreak"), JS.undefined(), code);
+    if (code == JS.get(st, "marker") || isEof(code) || markdownLineEnding(code)) {
+      call1(JS.get(effects, "exit"), effects, tChunkString);
+      return call1(JS.get(st, "atBreak"), JS.undefined(), code);
     }
-    call1(objGet(effects, "consume"), effects, code);
+    call1(JS.get(effects, "consume"), effects, code);
     if (codeEq(code, cBackslash)) {
       return escape;
     }
@@ -30,43 +30,43 @@ export JsValue factoryTitle(JsValue effects, JsValue ok, JsValue nok, JsValue ty
   });
 
   JsValue atBreak = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "marker")) {
-      call1(objGet(effects, "exit"), effects, stringType);
-      return call1(objGet(st, "begin"), JS.undefined(), objGet(st, "marker"));
+    if (code == JS.get(st, "marker")) {
+      call1(JS.get(effects, "exit"), effects, stringType);
+      return call1(JS.get(st, "begin"), JS.undefined(), JS.get(st, "marker"));
     }
     if (isEof(code)) {
       return call1(nok, JS.undefined(), code);
     }
     if (markdownLineEnding(code)) {
-      call1(objGet(effects, "enter"), effects, tLineEnding);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, tLineEnding);
+      call1(JS.get(effects, "enter"), effects, tLineEnding);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, tLineEnding);
       return factorySpace(effects, atBreak, tLinePrefix, JS.undefined());
     }
     JsValue fields = JS.object();
     JS.set(fields, "contentType", kContentTypeString);
-    call2(objGet(effects, "enter"), effects, tChunkString, fields);
+    call2(JS.get(effects, "enter"), effects, tChunkString, fields);
     return call1(inside, JS.undefined(), code);
   });
 
   JsValue begin = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "marker")) {
-      call1(objGet(effects, "enter"), effects, markerType);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, markerType);
-      call1(objGet(effects, "exit"), effects, typ);
+    if (code == JS.get(st, "marker")) {
+      call1(JS.get(effects, "enter"), effects, markerType);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, markerType);
+      call1(JS.get(effects, "exit"), effects, typ);
       return ok;
     }
-    call1(objGet(effects, "enter"), effects, stringType);
+    call1(JS.get(effects, "enter"), effects, stringType);
     return call1(atBreak, JS.undefined(), code);
   });
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cQuotationMark) || codeEq(code, cApostrophe) || codeEq(code, cLeftParenthesis)) {
-      call1(objGet(effects, "enter"), effects, typ);
-      call1(objGet(effects, "enter"), effects, markerType);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, markerType);
+      call1(JS.get(effects, "enter"), effects, typ);
+      call1(JS.get(effects, "enter"), effects, markerType);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, markerType);
       if (codeEq(code, cLeftParenthesis)) {
         JS.set(st, "marker", cRightParenthesis);
       } else {

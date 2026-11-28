@@ -1,4 +1,4 @@
-import { call1, includesStr, isEof, makeNamedConstruct, objGet, undef } from "../host.lil";
+import { call1, includesStr, isEof, makeNamedConstruct, undef } from "../host.lil";
 import { factorySpace } from "../factory-space.lil";
 import { asciiAlpha, asciiAlphanumeric, markdownLineEnding, markdownLineEndingOrSpace, markdownSpace } from "../util-character.lil";
 import { cApostrophe, cColon, cDash, cDot, cEqualsTo, cExclamationMark, cGraveAccent, cGreaterThan, cLeftSquareBracket, cLessThan, cQuestionMark, cQuotationMark, cRightSquareBracket, cSlash, cUnderscore, codeEq, codeInt } from "../symbol/codes.lil";
@@ -12,19 +12,19 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
   JS.set(st, "returnState", undef());
 
   JsValue consume = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "consume"), effects, code);
+    call1(JS.get(effects, "consume"), effects, code);
     return undef();
   });
 
   JsValue lineEndingAfterPrefix = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tHtmlTextData);
-    return call1(objGet(st, "returnState"), undef(), code);
+    call1(JS.get(effects, "enter"), effects, tHtmlTextData);
+    return call1(JS.get(st, "returnState"), undef(), code);
   });
 
   JsValue lineEndingAfter = JS.method1((JsValue _s, JsValue code) => {
     if (markdownSpace(code)) {
       JsValue max = kTabSize;
-      if (includesStr(objGet(objGet(objGet(self, "parser"), "constructs"), "disable")["null"], "codeIndented")) {
+      if (includesStr(JS.get(JS.get(JS.get(self, "parser"), "constructs"), "disable")["null"], "codeIndented")) {
         max = undef();
       }
       return call1(factorySpace(effects, lineEndingAfterPrefix, tLinePrefix, max), undef(), code);
@@ -33,18 +33,18 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
   });
 
   JsValue lineEndingBefore = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "exit"), effects, tHtmlTextData);
-    call1(objGet(effects, "enter"), effects, tLineEnding);
+    call1(JS.get(effects, "exit"), effects, tHtmlTextData);
+    call1(JS.get(effects, "enter"), effects, tLineEnding);
     call1(consume, undef(), code);
-    call1(objGet(effects, "exit"), effects, tLineEnding);
+    call1(JS.get(effects, "exit"), effects, tLineEnding);
     return lineEndingAfter;
   });
 
   JsValue end = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cGreaterThan)) {
       call1(consume, undef(), code);
-      call1(objGet(effects, "exit"), effects, tHtmlTextData);
-      call1(objGet(effects, "exit"), effects, tHtmlText);
+      call1(JS.get(effects, "exit"), effects, tHtmlTextData);
+      call1(JS.get(effects, "exit"), effects, tHtmlText);
       return ok;
     }
     return call1(nok, undef(), code);
@@ -52,7 +52,7 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
 
   JsValue tagOpenAttributeValueQuotedAfter = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cSlash) || codeEq(code, cGreaterThan) || markdownLineEndingOrSpace(code)) {
-      return call1(objGet(st, "tagOpenBetween"), undef(), code);
+      return call1(JS.get(st, "tagOpenBetween"), undef(), code);
     }
     return call1(nok, undef(), code);
   });
@@ -62,14 +62,14 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
       return call1(nok, undef(), code);
     }
     if (codeEq(code, cSlash) || codeEq(code, cGreaterThan) || markdownLineEndingOrSpace(code)) {
-      return call1(objGet(st, "tagOpenBetween"), undef(), code);
+      return call1(JS.get(st, "tagOpenBetween"), undef(), code);
     }
     call1(consume, undef(), code);
     return tagOpenAttributeValueUnquoted;
   });
 
   JsValue tagOpenAttributeValueQuoted = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "marker")) {
+    if (code == JS.get(st, "marker")) {
       call1(consume, undef(), code);
       JS.set(st, "marker", undef());
       return tagOpenAttributeValueQuotedAfter;
@@ -119,7 +119,7 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
       call1(consume, undef(), code);
       return tagOpenAttributeNameAfter;
     }
-    return call1(objGet(st, "tagOpenBetween"), undef(), code);
+    return call1(JS.get(st, "tagOpenBetween"), undef(), code);
   });
 
   JsValue tagOpenAttributeName = JS.method1((JsValue _s, JsValue code) => {
@@ -195,7 +195,7 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
     }
     if (codeEq(code, cQuestionMark)) {
       call1(consume, undef(), code);
-      return objGet(st, "instructionClose");
+      return JS.get(st, "instructionClose");
     }
     if (markdownLineEnding(code)) {
       JS.set(st, "returnState", instruction);
@@ -230,7 +230,7 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
     }
     if (codeEq(code, cRightSquareBracket)) {
       call1(consume, undef(), code);
-      return objGet(st, "cdataClose");
+      return JS.get(st, "cdataClose");
     }
     if (markdownLineEnding(code)) {
       JS.set(st, "returnState", cdata);
@@ -260,7 +260,7 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
   });
 
   JsValue cdataOpenInside = JS.method1((JsValue _s, JsValue code) => {
-    int index = JS.number(objGet(st, "index")).toInt();
+    int index = JS.number(JS.get(st, "index")).toInt();
     JS.set(st, "index", index + 1);
     if (!isEof(code) && codeInt(code) == kCdataOpeningString.charCodeAt(index)) {
       call1(consume, undef(), code);
@@ -278,7 +278,7 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
     }
     if (codeEq(code, cDash)) {
       call1(consume, undef(), code);
-      return objGet(st, "commentClose");
+      return JS.get(st, "commentClose");
     }
     if (markdownLineEnding(code)) {
       JS.set(st, "returnState", comment);
@@ -291,7 +291,7 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
   JsValue commentClose = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cDash)) {
       call1(consume, undef(), code);
-      return objGet(st, "commentEnd");
+      return JS.get(st, "commentEnd");
     }
     return call1(comment, undef(), code);
   });
@@ -352,8 +352,8 @@ JsValue tokenizeHtmlText = JS.method3((JsValue self, JsValue effects, JsValue ok
   });
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tHtmlText);
-    call1(objGet(effects, "enter"), effects, tHtmlTextData);
+    call1(JS.get(effects, "enter"), effects, tHtmlText);
+    call1(JS.get(effects, "enter"), effects, tHtmlTextData);
     call1(consume, undef(), code);
     return open;
   });

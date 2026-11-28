@@ -268,39 +268,13 @@ export JsValue copyPoint(JsValue point) {
 }
 
 export JsValue eventEnter(JsValue token, JsValue context) {
-  JsValue ev = JS.array();
-  push(ev, "enter");
-  push(ev, token);
-  push(ev, context);
+  JsValue[] ev = ["enter", token, context];
   return ev;
 }
 
 export JsValue eventExit(JsValue token, JsValue context) {
-  JsValue ev = JS.array();
-  push(ev, "exit");
-  push(ev, token);
-  push(ev, context);
+  JsValue[] ev = ["exit", token, context];
   return ev;
-}
-
-export string eventKind(JsValue ev) {
-  return jsString(ev[0]);
-}
-
-export JsValue eventToken(JsValue ev) {
-  return ev[1];
-}
-
-export JsValue eventContext(JsValue ev) {
-  return ev[2];
-}
-
-export string tokenType(JsValue token) {
-  return jsString(JS.get(token, "type"));
-}
-
-export void setTokenType(JsValue token, string typ) {
-  JS.set(token, "type", typ);
 }
 
 export JsValue optionOrEmpty(JsValue options) {

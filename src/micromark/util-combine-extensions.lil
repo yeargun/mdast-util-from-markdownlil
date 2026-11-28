@@ -1,4 +1,4 @@
-import { arrLen, hasOwn, isNullish, objGet, objSet, push } from "./host.lil";
+import { arrLen, hasOwn, isNullish, push } from "./host.lil";
 import { splice } from "./util-chunked.lil";
 
 void mergeConstructs(JsValue existing, JsValue list) {
@@ -27,30 +27,30 @@ void syntaxExtension(JsValue all, JsValue extension) {
     }
     JsValue maybe = JS.undefined();
     if (hasOwn(all, hook)) {
-      maybe = objGet(all, hook);
+      maybe = JS.get(all, hook);
     }
     JsValue left = maybe;
     if (isNullish(left)) {
       left = JS.object();
-      objSet(all, hook, left);
+      JS.set(all, hook, left);
     }
-    JsValue right = objGet(extension, hook);
+    JsValue right = JS.get(extension, hook);
     if (right.truthy()) {
       for (string code in right) {
         if (!hasOwn(right, code)) {
           continue;
         }
         if (!hasOwn(left, code)) {
-          objSet(left, code, JS.array());
+          JS.set(left, code, JS.array());
         }
-        JsValue value = objGet(right, code);
+        JsValue value = JS.get(right, code);
         JsValue asList = JS.array();
         if (value.isArray()) {
           asList = value;
         } else if (value.truthy()) {
           push(asList, value);
         }
-        mergeConstructs(objGet(left, code), asList);
+        mergeConstructs(JS.get(left, code), asList);
       }
     }
   }
@@ -63,20 +63,20 @@ void htmlExtension(JsValue all, JsValue extension) {
     }
     JsValue maybe = JS.undefined();
     if (hasOwn(all, hook)) {
-      maybe = objGet(all, hook);
+      maybe = JS.get(all, hook);
     }
     JsValue left = maybe;
     if (isNullish(left)) {
       left = JS.object();
-      objSet(all, hook, left);
+      JS.set(all, hook, left);
     }
-    JsValue right = objGet(extension, hook);
+    JsValue right = JS.get(extension, hook);
     if (right.truthy()) {
       for (string typ in right) {
         if (!hasOwn(right, typ)) {
           continue;
         }
-        objSet(left, typ, objGet(right, typ));
+        JS.set(left, typ, JS.get(right, typ));
       }
     }
   }

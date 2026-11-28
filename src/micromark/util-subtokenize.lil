@@ -1,18 +1,4 @@
-import {
-  arrLen,
-  call1,
-  call2,
-  copyPoint,
-  isUndef,
-  jsInt,
-  jsString,
-  objGet,
-  objectAssign,
-  push,
-  slice2,
-  undef,
-  unshift
-} from "./host.lil";
+import { arrLen, call1, call2, copyPoint, isUndef, jsInt, jsString, objectAssign, push, slice2, undef, unshift } from "./host.lil";
 import { splice } from "./util-chunked.lil";
 import { SpliceBuffer } from "./splice-buffer.lil";
 import { codeEof } from "./host.lil";
@@ -21,23 +7,23 @@ import { tChunkFlow, tChunkText, tContent, tLineEnding, tLineEndingBlank, tLineP
 export { SpliceBuffer };
 
 bool hasJump(JsValue jumps, int index) {
-  return !isUndef(objGet(jumps, JS.string(index)));
+  return !isUndef(JS.get(jumps, JS.string(index)));
 }
 
 JsValue sbGet(JsValue events, int index) {
-  return call1(objGet(events, "get"), events, index);
+  return call1(JS.get(events, "get"), events, index);
 }
 
 JsValue sbSlice(JsValue events, JsValue start, JsValue end) {
-  return call2(objGet(events, "slice"), events, start, end);
+  return call2(JS.get(events, "slice"), events, start, end);
 }
 
 void sbSplice(JsValue events, JsValue start, JsValue remove, JsValue items) {
-  JS.call(objGet(events, "splice"), events, start, remove, items);
+  JS.call(JS.get(events, "splice"), events, start, remove, items);
 }
 
 int sbLen(JsValue events) {
-  return jsInt(objGet(events, "length"));
+  return jsInt(JS.get(events, "length"));
 }
 
 JsValue subcontent(JsValue events, int eventIndex) {
@@ -46,15 +32,15 @@ JsValue subcontent(JsValue events, int eventIndex) {
   JsValue context = ev[2];
   int startPosition = eventIndex - 1;
   JsValue startPositions = JS.array();
-  JsValue tokenizer = objGet(token, "_tokenizer");
+  JsValue tokenizer = JS.get(token, "_tokenizer");
   if (!tokenizer.truthy()) {
-    JsValue contentType = objGet(token, "contentType");
-    tokenizer = call1(objGet(objGet(context, "parser"), jsString(contentType)), objGet(context, "parser"), objGet(token, "start"));
-    if (objGet(token, "_contentTypeTextTrailing").truthy()) {
+    JsValue contentType = JS.get(token, "contentType");
+    tokenizer = call1(JS.get(JS.get(context, "parser"), jsString(contentType)), JS.get(context, "parser"), JS.get(token, "start"));
+    if (JS.get(token, "_contentTypeTextTrailing").truthy()) {
       JS.set(tokenizer, "_contentTypeTextTrailing", true);
     }
   }
-  JsValue childEvents = objGet(tokenizer, "events");
+  JsValue childEvents = JS.get(tokenizer, "events");
   JsValue jumps = JS.array();
   JsValue gaps = JS.object();
   JsValue previous = undef();
@@ -73,24 +59,24 @@ JsValue subcontent(JsValue events, int eventIndex) {
       }
     }
     push(startPositions, startPosition);
-    if (!objGet(current, "_tokenizer").truthy()) {
-      JsValue stream = call1(objGet(context, "sliceStream"), context, current);
-      if (!objGet(current, "next").truthy()) {
+    if (!JS.get(current, "_tokenizer").truthy()) {
+      JsValue stream = call1(JS.get(context, "sliceStream"), context, current);
+      if (!JS.get(current, "next").truthy()) {
         push(stream, codeEof);
       }
       if (previous.truthy()) {
-        call1(objGet(tokenizer, "defineSkip"), tokenizer, objGet(current, "start"));
+        call1(JS.get(tokenizer, "defineSkip"), tokenizer, JS.get(current, "start"));
       }
-      if (objGet(current, "_isInFirstContentOfListItem").truthy()) {
+      if (JS.get(current, "_isInFirstContentOfListItem").truthy()) {
         JS.set(tokenizer, "_gfmTasklistFirstContentOfListItem", true);
       }
-      call1(objGet(tokenizer, "write"), tokenizer, stream);
-      if (objGet(current, "_isInFirstContentOfListItem").truthy()) {
+      call1(JS.get(tokenizer, "write"), tokenizer, stream);
+      if (JS.get(current, "_isInFirstContentOfListItem").truthy()) {
         JS.set(tokenizer, "_gfmTasklistFirstContentOfListItem", undef());
       }
     }
     previous = current;
-    current = objGet(current, "next");
+    current = JS.get(current, "next");
   }
 
   current = token;
@@ -103,14 +89,14 @@ JsValue subcontent(JsValue events, int eventIndex) {
     if (
       childEvents[index][0] == "exit" &&
       childEvents[index - 1][0] == "enter" &&
-      objGet(childEvents[index][1], "type") == objGet(childEvents[index - 1][1], "type") &&
-      objGet(objGet(childEvents[index][1], "start"), "line") != objGet(objGet(childEvents[index][1], "end"), "line")
+      JS.get(childEvents[index][1], "type") == JS.get(childEvents[index - 1][1], "type") &&
+      JS.get(JS.get(childEvents[index][1], "start"), "line") != JS.get(JS.get(childEvents[index][1], "end"), "line")
     ) {
       start = index + 1;
       push(breaks, start);
       JS.set(current, "_tokenizer", undef());
       JS.set(current, "previous", undef());
-      current = objGet(current, "next");
+      current = JS.get(current, "next");
     }
   }
 
@@ -120,7 +106,7 @@ JsValue subcontent(JsValue events, int eventIndex) {
     JS.set(current, "_tokenizer", undef());
     JS.set(current, "previous", undef());
   } else {
-    JS.call(objGet(breaks, "pop"), breaks);
+    JS.call(JS.get(breaks, "pop"), breaks);
   }
 
   index = arrLen(breaks);
@@ -134,7 +120,7 @@ JsValue subcontent(JsValue events, int eventIndex) {
       endBreak = breaks[index + 1];
     }
     JsValue sl = slice2(childEvents, breaks[index], endBreak);
-    JsValue startPos = JS.call(objGet(startPositions, "pop"), startPositions);
+    JsValue startPos = JS.call(JS.get(startPositions, "pop"), startPositions);
     JsValue jump = JS.array();
     push(jump, startPos);
     push(jump, JS.number(startPos) + JS.number(arrLen(sl)) - 1.0);
@@ -142,7 +128,7 @@ JsValue subcontent(JsValue events, int eventIndex) {
     sbSplice(events, startPos, 2, sl);
   }
 
-  JS.call(objGet(jumps, "reverse"), jumps);
+  JS.call(JS.get(jumps, "reverse"), jumps);
   index = -1;
   int jumpLen = arrLen(jumps);
   while (true) {
@@ -171,29 +157,29 @@ export bool subtokenize(JsValue eventsArray) {
       break;
     }
     while (hasJump(jumps, index)) {
-      index = jsInt(objGet(jumps, JS.string(index)));
+      index = jsInt(JS.get(jumps, JS.string(index)));
     }
     JsValue event = sbGet(events, index);
     if (
       index > 0 &&
-      objGet(event[1], "type") == tChunkFlow &&
-      objGet(sbGet(events, index - 1)[1], "type") == tListItemPrefix
+      JS.get(event[1], "type") == tChunkFlow &&
+      JS.get(sbGet(events, index - 1)[1], "type") == tListItemPrefix
     ) {
-      JsValue subevents = objGet(objGet(event[1], "_tokenizer"), "events");
+      JsValue subevents = JS.get(JS.get(event[1], "_tokenizer"), "events");
       int otherIndex = 0;
-      if (otherIndex < arrLen(subevents) && objGet(subevents[otherIndex][1], "type") == tLineEndingBlank) {
+      if (otherIndex < arrLen(subevents) && JS.get(subevents[otherIndex][1], "type") == tLineEndingBlank) {
         otherIndex = otherIndex + 2;
       }
-      if (otherIndex < arrLen(subevents) && objGet(subevents[otherIndex][1], "type") == tContent) {
+      if (otherIndex < arrLen(subevents) && JS.get(subevents[otherIndex][1], "type") == tContent) {
         while (true) {
           otherIndex = otherIndex + 1;
           if (otherIndex >= arrLen(subevents)) {
             break;
           }
-          if (objGet(subevents[otherIndex][1], "type") == tContent) {
+          if (JS.get(subevents[otherIndex][1], "type") == tContent) {
             break;
           }
-          if (objGet(subevents[otherIndex][1], "type") == tChunkText) {
+          if (JS.get(subevents[otherIndex][1], "type") == tChunkText) {
             JS.set(subevents[otherIndex][1], "_isInFirstContentOfListItem", true);
             otherIndex = otherIndex + 1;
           }
@@ -202,12 +188,12 @@ export bool subtokenize(JsValue eventsArray) {
     }
 
     if (event[0] == "enter") {
-      if (objGet(event[1], "contentType").truthy()) {
+      if (JS.get(event[1], "contentType").truthy()) {
         objectAssign(jumps, subcontent(events, index));
-        index = jsInt(objGet(jumps, JS.string(index)));
+        index = jsInt(JS.get(jumps, JS.string(index)));
         more = true;
       }
-    } else if (objGet(event[1], "_container").truthy()) {
+    } else if (JS.get(event[1], "_container").truthy()) {
       int otherIndex = index;
       JsValue lineIndex = undef();
       while (true) {
@@ -216,7 +202,7 @@ export bool subtokenize(JsValue eventsArray) {
           break;
         }
         JsValue otherEvent = sbGet(events, otherIndex);
-        string otherType = jsString(objGet(otherEvent[1], "type"));
+        string otherType = jsString(JS.get(otherEvent[1], "type"));
         if (otherType == tLineEnding || otherType == tLineEndingBlank) {
           if (otherEvent[0] == "enter") {
             if (lineIndex.truthy()) {
@@ -231,7 +217,7 @@ export bool subtokenize(JsValue eventsArray) {
         }
       }
       if (lineIndex.truthy()) {
-        JS.set(event[1], "end", copyPoint(objGet(sbGet(events, jsInt(lineIndex))[1], "start")));
+        JS.set(event[1], "end", copyPoint(JS.get(sbGet(events, jsInt(lineIndex))[1], "start")));
         JsValue parameters = sbSlice(events, lineIndex, index);
         unshift(parameters, event);
         sbSplice(events, lineIndex, index - jsInt(lineIndex) + 1, parameters);

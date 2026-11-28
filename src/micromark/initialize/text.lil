@@ -1,4 +1,4 @@
-import { arrLen, call1, call2, call3, copyPoint, isEof, isFn, isStr, isUndef, jsInt, objGet, objGetVal, objectAssign, undef } from "../host.lil";
+import { arrLen, call1, call2, call3, copyPoint, isEof, isFn, isStr, isUndef, jsInt, objGetVal, objectAssign, undef } from "../host.lil";
 import { cSpace, codeEq } from "../symbol/codes.lil";
 import { kHardBreakPrefixSizeMin } from "../symbol/constants.lil";
 import { tData, tHardBreakTrailing, tLineEnding, tLineSuffix } from "../symbol/types.lil";
@@ -14,12 +14,12 @@ JsValue resolveAllLineSuffixes(JsValue events, JsValue context) {
     }
     bool atEnd = eventIndex == n;
     bool lineEnd = false;
-    if (!atEnd && objGet(events[eventIndex][1], "type") == tLineEnding) {
+    if (!atEnd && JS.get(events[eventIndex][1], "type") == tLineEnding) {
       lineEnd = true;
     }
-    if ((atEnd || lineEnd) && objGet(events[eventIndex - 1][1], "type") == tData) {
+    if ((atEnd || lineEnd) && JS.get(events[eventIndex - 1][1], "type") == tData) {
       JsValue data = events[eventIndex - 1][1];
-      JsValue chunks = call1(objGet(context, "sliceStream"), context, data);
+      JsValue chunks = call1(JS.get(context, "sliceStream"), context, data);
       int index = arrLen(chunks);
       int bufferIndex = -1;
       int size = 0;
@@ -50,7 +50,7 @@ JsValue resolveAllLineSuffixes(JsValue events, JsValue context) {
           break;
         }
       }
-      if (objGet(context, "_contentTypeTextTrailing").truthy() && eventIndex == n) {
+      if (JS.get(context, "_contentTypeTextTrailing").truthy() && eventIndex == n) {
         size = 0;
       }
       if (size > 0) {
@@ -62,18 +62,18 @@ JsValue resolveAllLineSuffixes(JsValue events, JsValue context) {
         if (index != 0) {
           JS.set(start, "_bufferIndex", bufferIndex);
         } else {
-          JS.set(start, "_bufferIndex", jsInt(objGet(objGet(data, "start"), "_bufferIndex")) + bufferIndex);
+          JS.set(start, "_bufferIndex", jsInt(JS.get(JS.get(data, "start"), "_bufferIndex")) + bufferIndex);
         }
-        JS.set(start, "_index", jsInt(objGet(objGet(data, "start"), "_index")) + index);
-        JS.set(start, "line", objGet(objGet(data, "end"), "line"));
-        JS.set(start, "column", jsInt(objGet(objGet(data, "end"), "column")) - size);
-        JS.set(start, "offset", jsInt(objGet(objGet(data, "end"), "offset")) - size);
+        JS.set(start, "_index", jsInt(JS.get(JS.get(data, "start"), "_index")) + index);
+        JS.set(start, "line", JS.get(JS.get(data, "end"), "line"));
+        JS.set(start, "column", jsInt(JS.get(JS.get(data, "end"), "column")) - size);
+        JS.set(start, "offset", jsInt(JS.get(JS.get(data, "end"), "offset")) - size);
         JsValue token = JS.object();
         JS.set(token, "type", typ);
         JS.set(token, "start", start);
-        JS.set(token, "end", copyPoint(objGet(data, "end")));
-        JS.set(data, "end", copyPoint(objGet(token, "start")));
-        if (objGet(objGet(data, "start"), "offset") == objGet(objGet(data, "end"), "offset")) {
+        JS.set(token, "end", copyPoint(JS.get(data, "end")));
+        JS.set(data, "end", copyPoint(JS.get(token, "start")));
+        if (JS.get(JS.get(data, "start"), "offset") == JS.get(JS.get(data, "end"), "offset")) {
           objectAssign(data, token);
         } else {
           JsValue enter = JS.array();
@@ -106,14 +106,14 @@ JsValue createResolver(JsValue extraResolver) {
         break;
       }
       if (isUndef(enter)) {
-        if (index < n && events[index].truthy() && objGet(events[index][1], "type") == tData) {
+        if (index < n && events[index].truthy() && JS.get(events[index][1], "type") == tData) {
           enter = index;
           index = index + 1;
         }
-      } else if (index >= n || !events[index].truthy() || objGet(events[index][1], "type") != tData) {
+      } else if (index >= n || !events[index].truthy() || JS.get(events[index][1], "type") != tData) {
         int enterI = jsInt(enter);
         if (index != enterI + 2) {
-          JS.set(events[enterI][1], "end", objGet(events[index - 1][1], "end"));
+          JS.set(events[enterI][1], "end", JS.get(events[index - 1][1], "end"));
           JS.call(JS.get(events, "splice"), events, enterI + 2, index - enterI - 2);
           index = enterI + 2;
           n = arrLen(events);
@@ -132,7 +132,7 @@ JsValue initializeFactory(string field, JsValue extraResolver) {
   JsValue construct = JS.object();
   JS.set(construct, "resolveAll", createResolver(extraResolver));
   JS.set(construct, "tokenize", JS.method1((JsValue self, JsValue effects) => {
-    JsValue constructs = objGet(objGet(self, "parser"), "constructs")[field];
+    JsValue constructs = JS.get(JS.get(self, "parser"), "constructs")[field];
     JsValue text = JS.undefined();
     JsValue st = JS.object();
 
@@ -152,8 +152,8 @@ JsValue initializeFactory(string field, JsValue extraResolver) {
           break;
         }
         JsValue item = list[index];
-        JsValue prev = objGet(item, "previous");
-        if (!isFn(prev) || call1(prev, self, objGet(self, "previous")).truthy()) {
+        JsValue prev = JS.get(item, "previous");
+        if (!isFn(prev) || call1(prev, self, JS.get(self, "previous")).truthy()) {
           return true;
         }
       }

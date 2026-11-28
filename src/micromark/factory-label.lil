@@ -1,4 +1,4 @@
-import { call1, call2, hasOwn, objGet } from "./host.lil";
+import { call1, call2, hasOwn } from "./host.lil";
 import { markdownLineEnding, markdownSpace } from "./util-character.lil";
 import { cBackslash, cCaret, cLeftSquareBracket, cRightSquareBracket, codeEq } from "./symbol/codes.lil";
 import { isEof } from "./host.lil";
@@ -18,11 +18,11 @@ export JsValue factoryLabel = JS.methodRest((JsValue self, JsValue args) => {
 
   JsValue labelEscape = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cLeftSquareBracket) || codeEq(code, cBackslash) || codeEq(code, cRightSquareBracket)) {
-      call1(objGet(effects, "consume"), effects, code);
-      JS.set(st, "size", JS.number(objGet(st, "size")) + 1.0);
-      return objGet(st, "labelInside");
+      call1(JS.get(effects, "consume"), effects, code);
+      JS.set(st, "size", JS.number(JS.get(st, "size")) + 1.0);
+      return JS.get(st, "labelInside");
     }
-    return call1(objGet(st, "labelInside"), JS.undefined(), code);
+    return call1(JS.get(st, "labelInside"), JS.undefined(), code);
   });
 
   JsValue labelInside = JS.method1((JsValue _s, JsValue code) => {
@@ -32,17 +32,17 @@ export JsValue factoryLabel = JS.methodRest((JsValue self, JsValue args) => {
       codeEq(code, cRightSquareBracket) ||
       markdownLineEnding(code)
     ) {
-      call1(objGet(effects, "exit"), effects, tChunkString);
-      return call1(objGet(st, "atBreak"), JS.undefined(), code);
+      call1(JS.get(effects, "exit"), effects, tChunkString);
+      return call1(JS.get(st, "atBreak"), JS.undefined(), code);
     }
-    int size = JS.number(objGet(st, "size")).toInt();
+    int size = JS.number(JS.get(st, "size")).toInt();
     JS.set(st, "size", size + 1);
     if (size > kLinkReferenceSizeMax) {
-      call1(objGet(effects, "exit"), effects, tChunkString);
-      return call1(objGet(st, "atBreak"), JS.undefined(), code);
+      call1(JS.get(effects, "exit"), effects, tChunkString);
+      return call1(JS.get(st, "atBreak"), JS.undefined(), code);
     }
-    call1(objGet(effects, "consume"), effects, code);
-    if (!objGet(st, "seen").truthy()) {
+    call1(JS.get(effects, "consume"), effects, code);
+    if (!JS.get(st, "seen").truthy()) {
       JS.set(st, "seen", !markdownSpace(code));
     }
     if (codeEq(code, cBackslash)) {
@@ -52,43 +52,43 @@ export JsValue factoryLabel = JS.methodRest((JsValue self, JsValue args) => {
   });
 
   JsValue atBreak = JS.method1((JsValue _s, JsValue code) => {
-    int size = JS.number(objGet(st, "size")).toInt();
-    bool hiddenFootnote = codeEq(code, cCaret) && size == 0 && hasOwn(objGet(objGet(self, "parser"), "constructs"), "_hiddenFootnoteSupport");
+    int size = JS.number(JS.get(st, "size")).toInt();
+    bool hiddenFootnote = codeEq(code, cCaret) && size == 0 && hasOwn(JS.get(JS.get(self, "parser"), "constructs"), "_hiddenFootnoteSupport");
     if (
       size > kLinkReferenceSizeMax ||
       isEof(code) ||
       codeEq(code, cLeftSquareBracket) ||
-      (codeEq(code, cRightSquareBracket) && !objGet(st, "seen").truthy()) ||
+      (codeEq(code, cRightSquareBracket) && !JS.get(st, "seen").truthy()) ||
       hiddenFootnote
     ) {
       return call1(nok, JS.undefined(), code);
     }
     if (codeEq(code, cRightSquareBracket)) {
-      call1(objGet(effects, "exit"), effects, stringType);
-      call1(objGet(effects, "enter"), effects, markerType);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, markerType);
-      call1(objGet(effects, "exit"), effects, typ);
+      call1(JS.get(effects, "exit"), effects, stringType);
+      call1(JS.get(effects, "enter"), effects, markerType);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, markerType);
+      call1(JS.get(effects, "exit"), effects, typ);
       return ok;
     }
     if (markdownLineEnding(code)) {
-      call1(objGet(effects, "enter"), effects, tLineEnding);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, tLineEnding);
+      call1(JS.get(effects, "enter"), effects, tLineEnding);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, tLineEnding);
       return atBreak;
     }
     JsValue fields = JS.object();
     JS.set(fields, "contentType", kContentTypeString);
-    call2(objGet(effects, "enter"), effects, tChunkString, fields);
+    call2(JS.get(effects, "enter"), effects, tChunkString, fields);
     return call1(labelInside, JS.undefined(), code);
   });
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, typ);
-    call1(objGet(effects, "enter"), effects, markerType);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, markerType);
-    call1(objGet(effects, "enter"), effects, stringType);
+    call1(JS.get(effects, "enter"), effects, typ);
+    call1(JS.get(effects, "enter"), effects, markerType);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, markerType);
+    call1(JS.get(effects, "enter"), effects, stringType);
     return atBreak;
   });
 

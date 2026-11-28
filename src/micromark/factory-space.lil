@@ -1,4 +1,4 @@
-import { call1, isNullish, jsInt, objGet } from "./host.lil";
+import { call1, isNullish, jsInt } from "./host.lil";
 import { markdownSpace } from "./util-character.lil";
 
 export JsValue factorySpace(JsValue effects, JsValue ok, JsValue typ, JsValue max) {
@@ -14,20 +14,20 @@ export JsValue factorySpace(JsValue effects, JsValue ok, JsValue typ, JsValue ma
   JS.set(st, "size", 0);
 
   JsValue prefix = JS.method1((JsValue _self, JsValue code) => {
-    float size = JS.number(objGet(st, "size"));
-    float lim = JS.number(objGet(st, "limit"));
+    float size = JS.number(JS.get(st, "size"));
+    float lim = JS.number(JS.get(st, "limit"));
     if (markdownSpace(code) && size < lim) {
       JS.set(st, "size", size + 1.0);
-      call1(objGet(effects, "consume"), effects, code);
-      return objGet(st, "prefix");
+      call1(JS.get(effects, "consume"), effects, code);
+      return JS.get(st, "prefix");
     }
-    call1(objGet(effects, "exit"), effects, typ);
+    call1(JS.get(effects, "exit"), effects, typ);
     return call1(ok, JS.undefined(), code);
   });
 
   JsValue start = JS.method1((JsValue _self, JsValue code) => {
     if (markdownSpace(code)) {
-      call1(objGet(effects, "enter"), effects, typ);
+      call1(JS.get(effects, "enter"), effects, typ);
       return call1(prefix, JS.undefined(), code);
     }
     return call1(ok, JS.undefined(), code);

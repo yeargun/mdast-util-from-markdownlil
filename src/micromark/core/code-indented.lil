@@ -1,4 +1,4 @@
-import { arrLen, call0, call1, call2, call3, isEof, jsString, makeConstruct, makeNamedConstruct, objGet, undef } from "../host.lil";
+import { arrLen, call0, call1, call2, call3, isEof, jsString, makeConstruct, makeNamedConstruct, undef } from "../host.lil";
 import { factorySpace } from "../factory-space.lil";
 import { markdownLineEnding, markdownSpace } from "../util-character.lil";
 import { kTabSize } from "../symbol/constants.lil";
@@ -8,25 +8,25 @@ JsValue tokenizeFurtherStart = JS.method3((JsValue self, JsValue effects, JsValu
   JsValue st = JS.object();
 
   JsValue afterPrefix = JS.method1((JsValue _s, JsValue code) => {
-    JsValue events = objGet(self, "events");
+    JsValue events = JS.get(self, "events");
     JsValue tail = events[arrLen(events) - 1];
-    if (tail.truthy() && objGet(tail[1], "type") == tLinePrefix && jsString(call2(objGet(tail[2], "sliceSerialize"), tail[2], tail[1], true)).length >= kTabSize) {
+    if (tail.truthy() && JS.get(tail[1], "type") == tLinePrefix && jsString(call2(JS.get(tail[2], "sliceSerialize"), tail[2], tail[1], true)).length >= kTabSize) {
       return call1(ok, undef(), code);
     }
     if (markdownLineEnding(code)) {
-      return call1(objGet(st, "furtherStart"), undef(), code);
+      return call1(JS.get(st, "furtherStart"), undef(), code);
     }
     return call1(nok, undef(), code);
   });
 
   JsValue furtherStart = JS.method1((JsValue _s, JsValue code) => {
-    if (objGet(objGet(self, "parser"), "lazy")[objGet(call0(objGet(self, "now"), self), "line")].truthy()) {
+    if (JS.get(JS.get(self, "parser"), "lazy")[JS.get(call0(JS.get(self, "now"), self), "line")].truthy()) {
       return call1(nok, undef(), code);
     }
     if (markdownLineEnding(code)) {
-      call1(objGet(effects, "enter"), effects, tLineEnding);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, tLineEnding);
+      call1(JS.get(effects, "enter"), effects, tLineEnding);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, tLineEnding);
       return furtherStart;
     }
     return call1(factorySpace(effects, afterPrefix, tLinePrefix, kTabSize + 1), undef(), code);
@@ -44,15 +44,15 @@ JsValue tokenizeCodeIndented = JS.method3((JsValue self, JsValue effects, JsValu
 
   JsValue inside = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code) || markdownLineEnding(code)) {
-      call1(objGet(effects, "exit"), effects, tCodeFlowValue);
-      return call1(objGet(st, "atBreak"), undef(), code);
+      call1(JS.get(effects, "exit"), effects, tCodeFlowValue);
+      return call1(JS.get(st, "atBreak"), undef(), code);
     }
-    call1(objGet(effects, "consume"), effects, code);
+    call1(JS.get(effects, "consume"), effects, code);
     return inside;
   });
 
   JsValue after = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "exit"), effects, tCodeIndented);
+    call1(JS.get(effects, "exit"), effects, tCodeIndented);
     return call1(ok, undef(), code);
   });
 
@@ -61,23 +61,23 @@ JsValue tokenizeCodeIndented = JS.method3((JsValue self, JsValue effects, JsValu
       return call1(after, undef(), code);
     }
     if (markdownLineEnding(code)) {
-      return call1(call3(objGet(effects, "attempt"), effects, furtherStartConstruct, atBreak, after), undef(), code);
+      return call1(call3(JS.get(effects, "attempt"), effects, furtherStartConstruct, atBreak, after), undef(), code);
     }
-    call1(objGet(effects, "enter"), effects, tCodeFlowValue);
+    call1(JS.get(effects, "enter"), effects, tCodeFlowValue);
     return call1(inside, undef(), code);
   });
 
   JsValue afterPrefix = JS.method1((JsValue _s, JsValue code) => {
-    JsValue events = objGet(self, "events");
+    JsValue events = JS.get(self, "events");
     JsValue tail = events[arrLen(events) - 1];
-    if (tail.truthy() && objGet(tail[1], "type") == tLinePrefix && jsString(call2(objGet(tail[2], "sliceSerialize"), tail[2], tail[1], true)).length >= kTabSize) {
+    if (tail.truthy() && JS.get(tail[1], "type") == tLinePrefix && jsString(call2(JS.get(tail[2], "sliceSerialize"), tail[2], tail[1], true)).length >= kTabSize) {
       return call1(atBreak, undef(), code);
     }
     return call1(nok, undef(), code);
   });
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tCodeIndented);
+    call1(JS.get(effects, "enter"), effects, tCodeIndented);
     return call1(factorySpace(effects, afterPrefix, tLinePrefix, kTabSize + 1), undef(), code);
   });
 

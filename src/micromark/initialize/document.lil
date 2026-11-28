@@ -14,12 +14,12 @@ import {
   objSetVal,
   push,
   slice1,
-  undef
+  undef,
+  codeEof
 } from "../host.lil";
 import { factorySpace } from "../factory-space.lil";
 import { markdownLineEnding } from "../util-character.lil";
 import { splice } from "../util-chunked.lil";
-import { codes } from "../symbol/codes.lil";
 import { kContentTypeFlow, kTabSize } from "../symbol/constants.lil";
 import { tChunkFlow, tLinePrefix } from "../symbol/types.lil";
 
@@ -55,7 +55,7 @@ void closeFlow(JsValue self, JsValue st) {
   JsValue childFlow = objGet(st, "childFlow");
   if (childFlow.truthy()) {
     JsValue eofSlice = JS.array();
-    push(eofSlice, objGet(codes, "eof"));
+    push(eofSlice, codeEof);
     call1(objGet(childFlow, "write"), childFlow, eofSlice);
   }
   JS.set(st, "childToken", undef());
@@ -67,7 +67,7 @@ void writeToChild(JsValue self, JsValue st, JsValue token, JsValue endOfFile) {
   JsValue childFlow = objGet(st, "childFlow");
   JsValue stream = call1(objGet(self, "sliceStream"), self, token);
   if (endOfFile.truthy()) {
-    push(stream, objGet(codes, "eof"));
+    push(stream, codeEof);
   }
   JS.set(token, "previous", objGet(st, "childToken"));
   if (objGet(st, "childToken").truthy()) {

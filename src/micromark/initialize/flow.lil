@@ -1,4 +1,4 @@
-import { call1, call2, call3, objGet, undef } from "../host.lil";
+import { call1, call2, call3, undef } from "../host.lil";
 import { factorySpace } from "../factory-space.lil";
 import { markdownLineEnding } from "../util-character.lil";
 import { isEof } from "../host.lil";
@@ -8,42 +8,42 @@ import { content } from "../core/content.lil";
 
 JsValue initializeFlow = JS.method1((JsValue self, JsValue effects) => {
   JsValue st = JS.object();
-  JsValue constructs = objGet(self, "parser")["constructs"];
+  JsValue constructs = JS.get(self, "parser")["constructs"];
 
   JsValue afterConstruct = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code)) {
-      call1(objGet(effects, "consume"), effects, code);
+      call1(JS.get(effects, "consume"), effects, code);
       return undef();
     }
-    call1(objGet(effects, "enter"), effects, tLineEnding);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tLineEnding);
+    call1(JS.get(effects, "enter"), effects, tLineEnding);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tLineEnding);
     JS.set(self, "currentConstruct", undef());
-    return objGet(st, "initial");
+    return JS.get(st, "initial");
   });
 
   JsValue atBlankEnding = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code)) {
-      call1(objGet(effects, "consume"), effects, code);
+      call1(JS.get(effects, "consume"), effects, code);
       return undef();
     }
-    call1(objGet(effects, "enter"), effects, tLineEndingBlank);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tLineEndingBlank);
+    call1(JS.get(effects, "enter"), effects, tLineEndingBlank);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tLineEndingBlank);
     JS.set(self, "currentConstruct", undef());
-    return objGet(st, "initial");
+    return JS.get(st, "initial");
   });
 
   JsValue flowAttempt = call3(
-    objGet(effects, "attempt"),
+    JS.get(effects, "attempt"),
     effects,
-    objGet(constructs, "flow"),
+    JS.get(constructs, "flow"),
     afterConstruct,
-    call3(objGet(effects, "attempt"), effects, content, afterConstruct, undef())
+    call3(JS.get(effects, "attempt"), effects, content, afterConstruct, undef())
   );
   JsValue spaced = factorySpace(effects, flowAttempt, tLinePrefix, undef());
-  JsValue flowInitial = call3(objGet(effects, "attempt"), effects, objGet(constructs, "flowInitial"), afterConstruct, spaced);
-  JsValue initial = call3(objGet(effects, "attempt"), effects, blankLine, atBlankEnding, flowInitial);
+  JsValue flowInitial = call3(JS.get(effects, "attempt"), effects, JS.get(constructs, "flowInitial"), afterConstruct, spaced);
+  JsValue initial = call3(JS.get(effects, "attempt"), effects, blankLine, atBlankEnding, flowInitial);
   JS.set(st, "initial", initial);
   return initial;
 });

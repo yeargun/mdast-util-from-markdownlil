@@ -1,4 +1,4 @@
-import { call1, isEof, makeConstruct, objGet, undef } from "../host.lil";
+import { call1, isEof, makeConstruct, undef } from "../host.lil";
 import { factorySpace } from "../factory-space.lil";
 import { markdownLineEnding, markdownSpace } from "../util-character.lil";
 import { tLinePrefix } from "../symbol/types.lil";

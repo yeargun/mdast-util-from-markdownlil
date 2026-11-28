@@ -1,25 +1,4 @@
-import {
-  apply,
-  arrayFrom,
-  arrLen,
-  fail,
-  MathRef,
-  NumberRef,
-  ObjectRef,
-  invoke0,
-  invoke1,
-  invoke2,
-  isNullish,
-  jsInt,
-  jsNum,
-  jsString,
-  objGet,
-  pop,
-  push,
-  slice1,
-  slice2,
-  undef
-} from "./host.lil";
+import { apply, arrayFrom, arrLen, fail, MathRef, NumberRef, ObjectRef, invoke0, invoke1, invoke2, isNullish, jsInt, jsNum, jsString, pop, push, slice1, slice2, undef } from "./host.lil";
 import { kV8MaxSafeChunkSize } from "./symbol/constants.lil";
 
 void chunkedPush(JsValue list, JsValue right) {
@@ -38,11 +17,11 @@ void chunkedPush(JsValue list, JsValue right) {
 }
 
 JsValue sbLeft(JsValue self) {
-  return objGet(self, "left");
+  return JS.get(self, "left");
 }
 
 JsValue sbRight(JsValue self) {
-  return objGet(self, "right");
+  return JS.get(self, "right");
 }
 
 int sbSize(JsValue self) {

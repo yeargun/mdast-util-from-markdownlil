@@ -1,4 +1,4 @@
-import { arrLen, hasOwn, isNullish, jsString, objGet, optionOrEmpty } from "./micromark/host.lil";
+import { arrLen, hasOwn, isNullish, jsString, optionOrEmpty } from "./micromark/host.lil";
 
 JsValue walkOne = JS.undefined();
 
@@ -17,16 +17,16 @@ JsValue initWalk() {
   walkOne = JS.method3((JsValue _self, JsValue value, JsValue includeImageAlt, JsValue includeHtml) => {
     if (value.truthy() && JS.typeOf(value) == "object") {
       if (hasOwn(value, "value")) {
-        if (jsString(objGet(value, "type")) == "html" && !includeHtml.truthy()) {
+        if (jsString(JS.get(value, "type")) == "html" && !includeHtml.truthy()) {
           return "";
         }
-        return objGet(value, "value");
+        return JS.get(value, "value");
       }
-      if (includeImageAlt.truthy() && hasOwn(value, "alt") && objGet(value, "alt").truthy()) {
-        return objGet(value, "alt");
+      if (includeImageAlt.truthy() && hasOwn(value, "alt") && JS.get(value, "alt").truthy()) {
+        return JS.get(value, "alt");
       }
       if (hasOwn(value, "children")) {
-        return walkAll(objGet(value, "children"), includeImageAlt, includeHtml);
+        return walkAll(JS.get(value, "children"), includeImageAlt, includeHtml);
       }
     }
     if (!isNullish(value) && value.isArray()) {
@@ -43,8 +43,8 @@ export string mdastToString(JsValue value, JsValue options) {
   JsValue settings = optionOrEmpty(options);
   JsValue includeImageAlt = true;
   JsValue includeHtml = true;
-  JsValue rawAlt = objGet(settings, "includeImageAlt");
-  JsValue rawHtml = objGet(settings, "includeHtml");
+  JsValue rawAlt = JS.get(settings, "includeImageAlt");
+  JsValue rawHtml = JS.get(settings, "includeHtml");
   if (JS.typeOf(rawAlt) == "boolean") {
     includeImageAlt = rawAlt;
   }

@@ -1,4 +1,4 @@
-import { apply, arrLen, call1, call2, call3, isEof, jsString, makeConstruct, makeNamedConstruct, objGet, push, undef } from "../host.lil";
+import { apply, arrLen, call1, call2, call3, isEof, jsString, makeConstruct, makeNamedConstruct, push, undef } from "../host.lil";
 import { factoryDestination } from "../factory-destination.lil";
 import { factoryLabel } from "../factory-label.lil";
 import { factorySpace } from "../factory-space.lil";
@@ -50,8 +50,8 @@ JsValue tokenizeDefinition = JS.method3((JsValue self, JsValue effects, JsValue 
 
   JsValue afterWhitespace = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code) || markdownLineEnding(code)) {
-      call1(objGet(effects, "exit"), effects, tDefinition);
-      push(objGet(objGet(self, "parser"), "defined"), objGet(st, "identifier"));
+      call1(JS.get(effects, "exit"), effects, tDefinition);
+      push(JS.get(JS.get(self, "parser"), "defined"), JS.get(st, "identifier"));
       return call1(ok, undef(), code);
     }
     return call1(nok, undef(), code);
@@ -65,7 +65,7 @@ JsValue tokenizeDefinition = JS.method3((JsValue self, JsValue effects, JsValue 
   });
 
   JsValue destinationAfter = JS.method1((JsValue _s, JsValue code) => {
-    return call1(call3(objGet(effects, "attempt"), effects, titleBeforeConstruct, after, after), undef(), code);
+    return call1(call3(JS.get(effects, "attempt"), effects, titleBeforeConstruct, after, after), undef(), code);
   });
 
   JsValue destinationBefore = JS.method1((JsValue _s, JsValue code) => {
@@ -80,13 +80,13 @@ JsValue tokenizeDefinition = JS.method3((JsValue self, JsValue effects, JsValue 
   });
 
   JsValue labelAfter = JS.method1((JsValue _s, JsValue code) => {
-    JsValue events = objGet(self, "events");
-    string raw = jsString(call1(objGet(self, "sliceSerialize"), self, events[arrLen(events) - 1][1]));
+    JsValue events = JS.get(self, "events");
+    string raw = jsString(call1(JS.get(self, "sliceSerialize"), self, events[arrLen(events) - 1][1]));
     JS.set(st, "identifier", normalizeIdentifier(jsString(JS.call(JS.get(raw, "slice"), raw, 1, -1))));
     if (codeEq(code, cColon)) {
-      call1(objGet(effects, "enter"), effects, tDefinitionMarker);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, tDefinitionMarker);
+      call1(JS.get(effects, "enter"), effects, tDefinitionMarker);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, tDefinitionMarker);
       return markerAfter;
     }
     return call1(nok, undef(), code);
@@ -104,7 +104,7 @@ JsValue tokenizeDefinition = JS.method3((JsValue self, JsValue effects, JsValue 
   });
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tDefinition);
+    call1(JS.get(effects, "enter"), effects, tDefinition);
     return call1(before, undef(), code);
   });
 

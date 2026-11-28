@@ -1,4 +1,4 @@
-import { arrLen, call0, call1, call2, call3, fromCharCode1, includesVal, isEof, jsInt, jsString, makeConstruct, makeNamedConstruct, objGet, undef } from "../host.lil";
+import { arrLen, call0, call1, call2, call3, fromCharCode1, includesVal, isEof, jsInt, jsString, makeConstruct, makeNamedConstruct, undef } from "../host.lil";
 import { asciiAlpha, asciiAlphanumeric, markdownLineEnding, markdownLineEndingOrSpace, markdownSpace } from "../util-character.lil";
 import { htmlBlockNames, htmlRawNames } from "../util-html-tag-name.lil";
 import { cColon, cDash, cDot, cExclamationMark, cGreaterThan, cLeftSquareBracket, cLessThan, cQuestionMark, cRightSquareBracket, cSlash, cUnderscore, codeEq, codeInt } from "../symbol/codes.lil";
@@ -14,13 +14,13 @@ JsValue resolveToHtmlFlow = JS.method2((JsValue _self, JsValue events, JsValue _
     if (index < 0) {
       break;
     }
-    if (events[index][0] == "enter" && objGet(events[index][1], "type") == tHtmlFlow) {
+    if (events[index][0] == "enter" && JS.get(events[index][1], "type") == tHtmlFlow) {
       break;
     }
   }
-  if (index > 1 && objGet(events[index - 2][1], "type") == tLinePrefix) {
-    JS.set(events[index][1], "start", objGet(events[index - 2][1], "start"));
-    JS.set(events[index + 1][1], "start", objGet(events[index - 2][1], "start"));
+  if (index > 1 && JS.get(events[index - 2][1], "type") == tLinePrefix) {
+    JS.set(events[index][1], "start", JS.get(events[index - 2][1], "start"));
+    JS.set(events[index + 1][1], "start", JS.get(events[index - 2][1], "start"));
     JS.call(JS.get(events, "splice"), events, index - 2, 2);
   }
   return events;
@@ -28,16 +28,16 @@ JsValue resolveToHtmlFlow = JS.method2((JsValue _self, JsValue events, JsValue _
 
 JsValue tokenizeNonLazyContinuationStart = JS.method3((JsValue self, JsValue effects, JsValue ok, JsValue nok) => {
   JsValue after = JS.method1((JsValue _s, JsValue code) => {
-    if (objGet(objGet(self, "parser"), "lazy")[objGet(call0(objGet(self, "now"), self), "line")].truthy()) {
+    if (JS.get(JS.get(self, "parser"), "lazy")[JS.get(call0(JS.get(self, "now"), self), "line")].truthy()) {
       return call1(nok, undef(), code);
     }
     return call1(ok, undef(), code);
   });
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
     if (markdownLineEnding(code)) {
-      call1(objGet(effects, "enter"), effects, tLineEnding);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, tLineEnding);
+      call1(JS.get(effects, "enter"), effects, tLineEnding);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, tLineEnding);
       return after;
     }
     return call1(nok, undef(), code);
@@ -50,10 +50,10 @@ JS.set(nonLazyContinuationStart, "partial", true);
 
 JsValue tokenizeBlankLineBefore = JS.method3((JsValue _self, JsValue effects, JsValue ok, JsValue nok) => {
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tLineEnding);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tLineEnding);
-    return call3(objGet(effects, "attempt"), effects, blankLine, ok, nok);
+    call1(JS.get(effects, "enter"), effects, tLineEnding);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tLineEnding);
+    return call3(JS.get(effects, "attempt"), effects, blankLine, ok, nok);
   });
   return start;
 });
@@ -70,33 +70,33 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
   JS.set(st, "markerB", undef());
 
   JsValue consume = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "consume"), effects, code);
+    call1(JS.get(effects, "consume"), effects, code);
     return undef();
   });
 
   JsValue continuationAfter = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "exit"), effects, tHtmlFlow);
+    call1(JS.get(effects, "exit"), effects, tHtmlFlow);
     return call1(ok, undef(), code);
   });
 
   JsValue continuationClose = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code) || markdownLineEnding(code)) {
-      call1(objGet(effects, "exit"), effects, tHtmlFlowData);
-      return call1(objGet(st, "continuationAfter"), undef(), code);
+      call1(JS.get(effects, "exit"), effects, tHtmlFlowData);
+      return call1(JS.get(st, "continuationAfter"), undef(), code);
     }
     call1(consume, undef(), code);
     return continuationClose;
   });
 
   JsValue continuation = JS.method1((JsValue _s, JsValue code) => {
-    int marker = jsInt(objGet(st, "marker"));
+    int marker = jsInt(JS.get(st, "marker"));
     if (codeEq(code, cDash) && marker == kHtmlComment) {
       call1(consume, undef(), code);
-      return objGet(st, "continuationCommentInside");
+      return JS.get(st, "continuationCommentInside");
     }
     if (codeEq(code, cLessThan) && marker == kHtmlRaw) {
       call1(consume, undef(), code);
-      return objGet(st, "continuationRawTagOpen");
+      return JS.get(st, "continuationRawTagOpen");
     }
     if (codeEq(code, cGreaterThan) && marker == kHtmlDeclaration) {
       call1(consume, undef(), code);
@@ -104,63 +104,63 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
     }
     if (codeEq(code, cQuestionMark) && marker == kHtmlInstruction) {
       call1(consume, undef(), code);
-      return objGet(st, "continuationDeclarationInside");
+      return JS.get(st, "continuationDeclarationInside");
     }
     if (codeEq(code, cRightSquareBracket) && marker == kHtmlCdata) {
       call1(consume, undef(), code);
-      return objGet(st, "continuationCdataInside");
+      return JS.get(st, "continuationCdataInside");
     }
     if (markdownLineEnding(code) && (marker == kHtmlBasic || marker == kHtmlComplete)) {
-      call1(objGet(effects, "exit"), effects, tHtmlFlowData);
-      return call1(call3(objGet(effects, "check"), effects, blankLineBefore, continuationAfter, objGet(st, "continuationStart")), undef(), code);
+      call1(JS.get(effects, "exit"), effects, tHtmlFlowData);
+      return call1(call3(JS.get(effects, "check"), effects, blankLineBefore, continuationAfter, JS.get(st, "continuationStart")), undef(), code);
     }
     if (isEof(code) || markdownLineEnding(code)) {
-      call1(objGet(effects, "exit"), effects, tHtmlFlowData);
-      return call1(objGet(st, "continuationStart"), undef(), code);
+      call1(JS.get(effects, "exit"), effects, tHtmlFlowData);
+      return call1(JS.get(st, "continuationStart"), undef(), code);
     }
     call1(consume, undef(), code);
     return continuation;
   });
 
   JsValue continuationStartNonLazy = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tLineEnding);
+    call1(JS.get(effects, "enter"), effects, tLineEnding);
     call1(consume, undef(), code);
-    call1(objGet(effects, "exit"), effects, tLineEnding);
-    return objGet(st, "continuationBefore");
+    call1(JS.get(effects, "exit"), effects, tLineEnding);
+    return JS.get(st, "continuationBefore");
   });
 
   JsValue continuationStart = JS.method1((JsValue _s, JsValue code) => {
-    return call1(call3(objGet(effects, "check"), effects, nonLazyContinuationStart, continuationStartNonLazy, continuationAfter), undef(), code);
+    return call1(call3(JS.get(effects, "check"), effects, nonLazyContinuationStart, continuationStartNonLazy, continuationAfter), undef(), code);
   });
 
   JsValue continuationBefore = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code) || markdownLineEnding(code)) {
       return call1(continuationStart, undef(), code);
     }
-    call1(objGet(effects, "enter"), effects, tHtmlFlowData);
+    call1(JS.get(effects, "enter"), effects, tHtmlFlowData);
     return call1(continuation, undef(), code);
   });
 
   JsValue continuationCommentInside = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cDash)) {
       call1(consume, undef(), code);
-      return objGet(st, "continuationDeclarationInside");
+      return JS.get(st, "continuationDeclarationInside");
     }
     return call1(continuation, undef(), code);
   });
 
   JsValue continuationRawEndTag = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cGreaterThan)) {
-      string name = jsString(objGet(st, "buffer")).toLowerCase();
+      string name = jsString(JS.get(st, "buffer")).toLowerCase();
       if (includesVal(htmlRawNames, name)) {
         call1(consume, undef(), code);
         return continuationClose;
       }
       return call1(continuation, undef(), code);
     }
-    if (asciiAlpha(code) && jsString(objGet(st, "buffer")).length < kHtmlRawSizeMax) {
+    if (asciiAlpha(code) && jsString(JS.get(st, "buffer")).length < kHtmlRawSizeMax) {
       call1(consume, undef(), code);
-      JS.set(st, "buffer", jsString(objGet(st, "buffer")) + fromCharCode1(code));
+      JS.set(st, "buffer", jsString(JS.get(st, "buffer")) + fromCharCode1(code));
       return continuationRawEndTag;
     }
     return call1(continuation, undef(), code);
@@ -178,7 +178,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
   JsValue continuationCdataInside = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cRightSquareBracket)) {
       call1(consume, undef(), code);
-      return objGet(st, "continuationDeclarationInside");
+      return JS.get(st, "continuationDeclarationInside");
     }
     return call1(continuation, undef(), code);
   });
@@ -188,7 +188,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
       call1(consume, undef(), code);
       return continuationClose;
     }
-    if (codeEq(code, cDash) && jsInt(objGet(st, "marker")) == kHtmlComment) {
+    if (codeEq(code, cDash) && jsInt(JS.get(st, "marker")) == kHtmlComment) {
       call1(consume, undef(), code);
       return continuationDeclarationInside;
     }
@@ -216,13 +216,13 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
 
   JsValue completeAttributeValueQuotedAfter = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cSlash) || codeEq(code, cGreaterThan) || markdownSpace(code)) {
-      return call1(objGet(st, "completeAttributeNameBefore"), undef(), code);
+      return call1(JS.get(st, "completeAttributeNameBefore"), undef(), code);
     }
     return call1(nok, undef(), code);
   });
 
   JsValue completeAttributeValueQuoted = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "markerB")) {
+    if (code == JS.get(st, "markerB")) {
       call1(consume, undef(), code);
       JS.set(st, "markerB", undef());
       return completeAttributeValueQuotedAfter;
@@ -236,7 +236,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
 
   JsValue completeAttributeValueUnquoted = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code) || codeEq(code, cQuotationMark) || codeEq(code, cApostrophe) || codeEq(code, cSlash) || codeEq(code, cLessThan) || codeEq(code, cEqualsTo) || codeEq(code, cGreaterThan) || codeEq(code, cGraveAccent) || markdownLineEndingOrSpace(code)) {
-      return call1(objGet(st, "completeAttributeNameAfter"), undef(), code);
+      return call1(JS.get(st, "completeAttributeNameAfter"), undef(), code);
     }
     call1(consume, undef(), code);
     return completeAttributeValueUnquoted;
@@ -267,7 +267,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
       call1(consume, undef(), code);
       return completeAttributeNameAfter;
     }
-    return call1(objGet(st, "completeAttributeNameBefore"), undef(), code);
+    return call1(JS.get(st, "completeAttributeNameBefore"), undef(), code);
   });
 
   JsValue completeAttributeName = JS.method1((JsValue _s, JsValue code) => {
@@ -305,7 +305,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
   JsValue basicSelfClosing = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cGreaterThan)) {
       call1(consume, undef(), code);
-      if (objGet(self, "interrupt").truthy()) {
+      if (JS.get(self, "interrupt").truthy()) {
         return ok;
       }
       return continuation;
@@ -316,10 +316,10 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
   JsValue tagName = JS.method1((JsValue _s, JsValue code) => {
     if (isEof(code) || codeEq(code, cSlash) || codeEq(code, cGreaterThan) || markdownLineEndingOrSpace(code)) {
       bool slash = codeEq(code, cSlash);
-      string name = jsString(objGet(st, "buffer")).toLowerCase();
-      if (!slash && !objGet(st, "closingTag").truthy() && includesVal(htmlRawNames, name)) {
+      string name = jsString(JS.get(st, "buffer")).toLowerCase();
+      if (!slash && !JS.get(st, "closingTag").truthy() && includesVal(htmlRawNames, name)) {
         JS.set(st, "marker", kHtmlRaw);
-        if (objGet(self, "interrupt").truthy()) {
+        if (JS.get(self, "interrupt").truthy()) {
           return call1(ok, undef(), code);
         }
         return call1(continuation, undef(), code);
@@ -330,23 +330,23 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
           call1(consume, undef(), code);
           return basicSelfClosing;
         }
-        if (objGet(self, "interrupt").truthy()) {
+        if (JS.get(self, "interrupt").truthy()) {
           return call1(ok, undef(), code);
         }
         return call1(continuation, undef(), code);
       }
       JS.set(st, "marker", kHtmlComplete);
-      if (objGet(self, "interrupt").truthy() && !objGet(objGet(self, "parser"), "lazy")[objGet(call0(objGet(self, "now"), self), "line")].truthy()) {
+      if (JS.get(self, "interrupt").truthy() && !JS.get(JS.get(self, "parser"), "lazy")[JS.get(call0(JS.get(self, "now"), self), "line")].truthy()) {
         return call1(nok, undef(), code);
       }
-      if (objGet(st, "closingTag").truthy()) {
+      if (JS.get(st, "closingTag").truthy()) {
         return call1(completeClosingTagAfter, undef(), code);
       }
       return call1(completeAttributeNameBefore, undef(), code);
     }
     if (codeEq(code, cDash) || asciiAlphanumeric(code)) {
       call1(consume, undef(), code);
-      JS.set(st, "buffer", jsString(objGet(st, "buffer")) + fromCharCode1(code));
+      JS.set(st, "buffer", jsString(JS.get(st, "buffer")) + fromCharCode1(code));
       return tagName;
     }
     return call1(nok, undef(), code);
@@ -362,12 +362,12 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
   });
 
   JsValue cdataOpenInside = JS.method1((JsValue _s, JsValue code) => {
-    int index = jsInt(objGet(st, "index"));
+    int index = jsInt(JS.get(st, "index"));
     JS.set(st, "index", index + 1);
     if (!isEof(code) && codeInt(code) == kCdataOpeningString.charCodeAt(index)) {
       call1(consume, undef(), code);
       if (index + 1 == kCdataOpeningString.length) {
-        if (objGet(self, "interrupt").truthy()) {
+        if (JS.get(self, "interrupt").truthy()) {
           return ok;
         }
         return continuation;
@@ -380,7 +380,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
   JsValue commentOpenInside = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cDash)) {
       call1(consume, undef(), code);
-      if (objGet(self, "interrupt").truthy()) {
+      if (JS.get(self, "interrupt").truthy()) {
         return ok;
       }
       return continuationDeclarationInside;
@@ -403,7 +403,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
     if (asciiAlpha(code)) {
       call1(consume, undef(), code);
       JS.set(st, "marker", kHtmlDeclaration);
-      if (objGet(self, "interrupt").truthy()) {
+      if (JS.get(self, "interrupt").truthy()) {
         return ok;
       }
       return continuationDeclarationInside;
@@ -424,7 +424,7 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
     if (codeEq(code, cQuestionMark)) {
       call1(consume, undef(), code);
       JS.set(st, "marker", kHtmlInstruction);
-      if (objGet(self, "interrupt").truthy()) {
+      if (JS.get(self, "interrupt").truthy()) {
         return ok;
       }
       return continuationDeclarationInside;
@@ -438,8 +438,8 @@ JsValue tokenizeHtmlFlow = JS.method3((JsValue self, JsValue effects, JsValue ok
   });
 
   JsValue before = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tHtmlFlow);
-    call1(objGet(effects, "enter"), effects, tHtmlFlowData);
+    call1(JS.get(effects, "enter"), effects, tHtmlFlow);
+    call1(JS.get(effects, "enter"), effects, tHtmlFlowData);
     call1(consume, undef(), code);
     return open;
   });

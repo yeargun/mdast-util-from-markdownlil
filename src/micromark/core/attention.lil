@@ -1,4 +1,4 @@
-import { arrLen, call1, copyPoint, includesVal, jsInt, jsString, makeNamedConstruct, objGet, slice2, undef } from "../host.lil";
+import { arrLen, call1, copyPoint, includesVal, jsInt, jsString, makeNamedConstruct, slice2, undef } from "../host.lil";
 import { pushAll, splice } from "../util-chunked.lil";
 import { classifyCharacter } from "../util-classify-character.lil";
 import { resolveAll } from "../util-resolve-all.lil";
@@ -7,16 +7,13 @@ import { kCharacterGroupPunctuation } from "../symbol/constants.lil";
 import { tAttentionSequence, tEmphasis, tEmphasisSequence, tEmphasisText, tStrong, tStrongSequence, tStrongText } from "../symbol/types.lil";
 
 void movePoint(JsValue point, int offset) {
-  JS.set(point, "column", jsInt(objGet(point, "column")) + offset);
-  JS.set(point, "offset", jsInt(objGet(point, "offset")) + offset);
-  JS.set(point, "_bufferIndex", jsInt(objGet(point, "_bufferIndex")) + offset);
+  JS.set(point, "column", jsInt(JS.get(point, "column")) + offset);
+  JS.set(point, "offset", jsInt(JS.get(point, "offset")) + offset);
+  JS.set(point, "_bufferIndex", jsInt(JS.get(point, "_bufferIndex")) + offset);
 }
 
 JsValue ev(string kind, JsValue token, JsValue context) {
-  JsValue row = JS.array();
-  row[0] = kind;
-  row[1] = token;
-  row[2] = context;
+  JsValue[] row = [kind, token, context];
   return row;
 }
 
@@ -28,21 +25,21 @@ JsValue resolveAllAttention = JS.method2((JsValue _self, JsValue events, JsValue
     if (index >= n) {
       break;
     }
-    if (events[index][0] == "enter" && objGet(events[index][1], "type") == tAttentionSequence && objGet(events[index][1], "_close").truthy()) {
+    if (events[index][0] == "enter" && JS.get(events[index][1], "type") == tAttentionSequence && JS.get(events[index][1], "_close").truthy()) {
       int open = index;
       while (true) {
         open = open - 1;
         if (open < 0) {
           break;
         }
-        if (events[open][0] == "exit" && objGet(events[open][1], "type") == tAttentionSequence && objGet(events[open][1], "_open").truthy()) {
-          string openSer = jsString(call1(objGet(context, "sliceSerialize"), context, events[open][1]));
-          string closeSer = jsString(call1(objGet(context, "sliceSerialize"), context, events[index][1]));
+        if (events[open][0] == "exit" && JS.get(events[open][1], "type") == tAttentionSequence && JS.get(events[open][1], "_open").truthy()) {
+          string openSer = jsString(call1(JS.get(context, "sliceSerialize"), context, events[open][1]));
+          string closeSer = jsString(call1(JS.get(context, "sliceSerialize"), context, events[index][1]));
           if (openSer.charCodeAt(0) == closeSer.charCodeAt(0)) {
-            int openSize = jsInt(objGet(objGet(events[open][1], "end"), "offset")) - jsInt(objGet(objGet(events[open][1], "start"), "offset"));
-            int closeSize = jsInt(objGet(objGet(events[index][1], "end"), "offset")) - jsInt(objGet(objGet(events[index][1], "start"), "offset"));
+            int openSize = jsInt(JS.get(JS.get(events[open][1], "end"), "offset")) - jsInt(JS.get(JS.get(events[open][1], "start"), "offset"));
+            int closeSize = jsInt(JS.get(JS.get(events[index][1], "end"), "offset")) - jsInt(JS.get(JS.get(events[index][1], "start"), "offset"));
             bool skip = false;
-            if ((objGet(events[open][1], "_close").truthy() || objGet(events[index][1], "_open").truthy()) && (closeSize % 3 != 0) && ((openSize + closeSize) % 3 == 0)) {
+            if ((JS.get(events[open][1], "_close").truthy() || JS.get(events[index][1], "_open").truthy()) && (closeSize % 3 != 0) && ((openSize + closeSize) % 3 == 0)) {
               skip = true;
             }
             if (!skip) {
@@ -50,8 +47,8 @@ JsValue resolveAllAttention = JS.method2((JsValue _self, JsValue events, JsValue
               if (openSize > 1 && closeSize > 1) {
                 use = 2;
               }
-              JsValue start = copyPoint(objGet(events[open][1], "end"));
-              JsValue end = copyPoint(objGet(events[index][1], "start"));
+              JsValue start = copyPoint(JS.get(events[open][1], "end"));
+              JsValue end = copyPoint(JS.get(events[index][1], "start"));
               movePoint(start, 0 - use);
               movePoint(end, use);
               string seqType = tEmphasisSequence;
@@ -65,23 +62,23 @@ JsValue resolveAllAttention = JS.method2((JsValue _self, JsValue events, JsValue
               JsValue openingSequence = JS.object();
               JS.set(openingSequence, "type", seqType);
               JS.set(openingSequence, "start", start);
-              JS.set(openingSequence, "end", copyPoint(objGet(events[open][1], "end")));
+              JS.set(openingSequence, "end", copyPoint(JS.get(events[open][1], "end")));
               JsValue closingSequence = JS.object();
               JS.set(closingSequence, "type", seqType);
-              JS.set(closingSequence, "start", copyPoint(objGet(events[index][1], "start")));
+              JS.set(closingSequence, "start", copyPoint(JS.get(events[index][1], "start")));
               JS.set(closingSequence, "end", end);
               JsValue text = JS.object();
               JS.set(text, "type", textType);
-              JS.set(text, "start", copyPoint(objGet(events[open][1], "end")));
-              JS.set(text, "end", copyPoint(objGet(events[index][1], "start")));
+              JS.set(text, "start", copyPoint(JS.get(events[open][1], "end")));
+              JS.set(text, "end", copyPoint(JS.get(events[index][1], "start")));
               JsValue group = JS.object();
               JS.set(group, "type", groupType);
-              JS.set(group, "start", copyPoint(objGet(openingSequence, "start")));
-              JS.set(group, "end", copyPoint(objGet(closingSequence, "end")));
-              JS.set(events[open][1], "end", copyPoint(objGet(openingSequence, "start")));
-              JS.set(events[index][1], "start", copyPoint(objGet(closingSequence, "end")));
+              JS.set(group, "start", copyPoint(JS.get(openingSequence, "start")));
+              JS.set(group, "end", copyPoint(JS.get(closingSequence, "end")));
+              JS.set(events[open][1], "end", copyPoint(JS.get(openingSequence, "start")));
+              JS.set(events[index][1], "start", copyPoint(JS.get(closingSequence, "end")));
               JsValue nextEvents = JS.array();
-              if (jsInt(objGet(objGet(events[open][1], "end"), "offset")) - jsInt(objGet(objGet(events[open][1], "start"), "offset")) != 0) {
+              if (jsInt(JS.get(JS.get(events[open][1], "end"), "offset")) - jsInt(JS.get(JS.get(events[open][1], "start"), "offset")) != 0) {
                 JsValue extraOpen = JS.array();
                 JS.call(JS.get(extraOpen, "push"), extraOpen, ev("enter", events[open][1], context));
                 JS.call(JS.get(extraOpen, "push"), extraOpen, ev("exit", events[open][1], context));
@@ -93,7 +90,7 @@ JsValue resolveAllAttention = JS.method2((JsValue _self, JsValue events, JsValue
               JS.call(JS.get(opening, "push"), opening, ev("exit", openingSequence, context));
               JS.call(JS.get(opening, "push"), opening, ev("enter", text, context));
               nextEvents = pushAll(nextEvents, opening);
-              nextEvents = pushAll(nextEvents, resolveAll(objGet(objGet(objGet(context, "parser"), "constructs"), "insideSpan")["null"], slice2(events, open + 1, index), context));
+              nextEvents = pushAll(nextEvents, resolveAll(JS.get(JS.get(JS.get(context, "parser"), "constructs"), "insideSpan")["null"], slice2(events, open + 1, index), context));
               JsValue closing = JS.array();
               JS.call(JS.get(closing, "push"), closing, ev("exit", text, context));
               JS.call(JS.get(closing, "push"), closing, ev("enter", closingSequence, context));
@@ -101,7 +98,7 @@ JsValue resolveAllAttention = JS.method2((JsValue _self, JsValue events, JsValue
               JS.call(JS.get(closing, "push"), closing, ev("exit", group, context));
               nextEvents = pushAll(nextEvents, closing);
               int extraOffset = 0;
-              if (jsInt(objGet(objGet(events[index][1], "end"), "offset")) - jsInt(objGet(objGet(events[index][1], "start"), "offset")) != 0) {
+              if (jsInt(JS.get(JS.get(events[index][1], "end"), "offset")) - jsInt(JS.get(JS.get(events[index][1], "start"), "offset")) != 0) {
                 extraOffset = 2;
                 JsValue extraClose = JS.array();
                 JS.call(JS.get(extraClose, "push"), extraClose, ev("enter", events[index][1], context));
@@ -125,7 +122,7 @@ JsValue resolveAllAttention = JS.method2((JsValue _self, JsValue events, JsValue
     if (index >= n) {
       break;
     }
-    if (objGet(events[index][1], "type") == tAttentionSequence) {
+    if (JS.get(events[index][1], "type") == tAttentionSequence) {
       JS.set(events[index][1], "type", "data");
     }
   }
@@ -133,21 +130,21 @@ JsValue resolveAllAttention = JS.method2((JsValue _self, JsValue events, JsValue
 });
 
 JsValue tokenizeAttention = JS.method3((JsValue self, JsValue effects, JsValue ok, JsValue _nok) => {
-  JsValue attentionMarkers = objGet(objGet(objGet(self, "parser"), "constructs"), "attentionMarkers")["null"];
-  JsValue previous = objGet(self, "previous");
+  JsValue attentionMarkers = JS.get(JS.get(JS.get(self, "parser"), "constructs"), "attentionMarkers")["null"];
+  JsValue previous = JS.get(self, "previous");
   JsValue before = classifyCharacter(previous);
   JsValue st = JS.object();
 
   JsValue inside = JS.method1((JsValue _s, JsValue code) => {
-    if (code == objGet(st, "marker")) {
-      call1(objGet(effects, "consume"), effects, code);
+    if (code == JS.get(st, "marker")) {
+      call1(JS.get(effects, "consume"), effects, code);
       return inside;
     }
-    JsValue token = call1(objGet(effects, "exit"), effects, tAttentionSequence);
+    JsValue token = call1(JS.get(effects, "exit"), effects, tAttentionSequence);
     JsValue after = classifyCharacter(code);
     bool openAfter = !after.truthy() || (after == kCharacterGroupPunctuation && before.truthy()) || includesVal(attentionMarkers, code);
     bool closeBefore = !before.truthy() || (before == kCharacterGroupPunctuation && after.truthy()) || includesVal(attentionMarkers, previous);
-    bool isStar = objGet(st, "marker") == cAsterisk || codeEq(objGet(st, "marker"), cAsterisk);
+    bool isStar = JS.get(st, "marker") == cAsterisk || codeEq(JS.get(st, "marker"), cAsterisk);
     if (isStar) {
       JS.set(token, "_open", openAfter);
       JS.set(token, "_close", closeBefore);
@@ -160,7 +157,7 @@ JsValue tokenizeAttention = JS.method3((JsValue self, JsValue effects, JsValue o
 
   JsValue start = JS.method1((JsValue _s, JsValue code) => {
     JS.set(st, "marker", code);
-    call1(objGet(effects, "enter"), effects, tAttentionSequence);
+    call1(JS.get(effects, "enter"), effects, tAttentionSequence);
     return call1(inside, undef(), code);
   });
 

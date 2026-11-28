@@ -1,5 +1,17 @@
-import { decodeBytes, jsString, MathRef, push, undef } from "./host.lil";
-import { cByteOrderMarker, cCr, cHt, cLf, cNul, codes } from "./symbol/codes.lil";
+import { codeEof, decodeBytes, jsString, MathRef, push, undef } from "./host.lil";
+import {
+  cByteOrderMarker,
+  cCarriageReturn,
+  cCarriageReturnLineFeed,
+  cCr,
+  cHorizontalTab,
+  cHt,
+  cLf,
+  cLineFeed,
+  cNul,
+  cReplacementCharacter,
+  cVirtualSpace
+} from "./symbol/codes.lil";
 import { kTabSize } from "./symbol/constants.lil";
 
 export JsValue preprocess() {
@@ -38,11 +50,11 @@ export JsValue preprocess() {
       }
       int code = found;
       if (code == cLf && startPosition == endPosition && JS.get(st, "atCarriageReturn").truthy()) {
-        push(chunks, JS.get(codes, "carriageReturnLineFeed"));
+        push(chunks, cCarriageReturnLineFeed);
         JS.set(st, "atCarriageReturn", undef());
       } else {
         if (JS.get(st, "atCarriageReturn").truthy()) {
-          push(chunks, JS.get(codes, "carriageReturn"));
+          push(chunks, cCarriageReturn);
           JS.set(st, "atCarriageReturn", undef());
         }
         if (startPosition < endPosition) {
@@ -50,20 +62,20 @@ export JsValue preprocess() {
           JS.set(st, "column", JS.number(JS.get(st, "column")) + JS.number(endPosition - startPosition));
         }
         if (code == cNul) {
-          push(chunks, JS.get(codes, "replacementCharacter"));
+          push(chunks, cReplacementCharacter);
           JS.set(st, "column", JS.number(JS.get(st, "column")) + 1.0);
         } else if (code == cHt) {
           float column = JS.number(JS.get(st, "column"));
           float next = JS.number(JS.call(JS.get(MathRef, "ceil"), MathRef, column / JS.number(kTabSize))) * JS.number(kTabSize);
-          push(chunks, JS.get(codes, "horizontalTab"));
+          push(chunks, cHorizontalTab);
           while (column < next) {
-            push(chunks, JS.get(codes, "virtualSpace"));
+            push(chunks, cVirtualSpace);
             column = column + 1.0;
           }
           column = column + 1.0;
           JS.set(st, "column", column);
         } else if (code == cLf) {
-          push(chunks, JS.get(codes, "lineFeed"));
+          push(chunks, cLineFeed);
           JS.set(st, "column", 1);
         } else {
           JS.set(st, "atCarriageReturn", true);
@@ -74,13 +86,13 @@ export JsValue preprocess() {
     }
     if (end.truthy()) {
       if (JS.get(st, "atCarriageReturn").truthy()) {
-        push(chunks, JS.get(codes, "carriageReturn"));
+        push(chunks, cCarriageReturn);
       }
       string buf = jsString(JS.get(st, "buffer"));
       if (buf.length > 0) {
         push(chunks, buf);
       }
-      push(chunks, JS.get(codes, "eof"));
+      push(chunks, codeEof);
     }
     return chunks;
   });

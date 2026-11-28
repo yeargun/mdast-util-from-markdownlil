@@ -1,4 +1,4 @@
-import { apply, arrLen, call0, call1, call2, call3, copyPoint, hasOwn, includesVal, isUndef, jsString, makeConstruct, makeNamedConstruct, objGet, push, slice2, undef } from "../host.lil";
+import { apply, arrLen, call0, call1, call2, call3, copyPoint, hasOwn, includesVal, isUndef, jsString, makeConstruct, makeNamedConstruct, push, slice2, undef } from "../host.lil";
 import { factoryDestination } from "../factory-destination.lil";
 import { factoryLabel } from "../factory-label.lil";
 import { factoryTitle } from "../factory-title.lil";
@@ -12,10 +12,7 @@ import { kLinkResourceDestinationBalanceMax } from "../symbol/constants.lil";
 import { tData, tImage, tLabel, tLabelEnd, tLabelImage, tLabelLink, tLabelMarker, tLabelText, tLink, tReference, tReferenceMarker, tReferenceString, tResource, tResourceDestination, tResourceDestinationLiteral, tResourceDestinationLiteralMarker, tResourceDestinationRaw, tResourceDestinationString, tResourceMarker, tResourceTitle, tResourceTitleMarker, tResourceTitleString } from "../symbol/types.lil";
 
 JsValue ev(string kind, JsValue token, JsValue context) {
-  JsValue row = JS.array();
-  row[0] = kind;
-  row[1] = token;
-  row[2] = context;
+  JsValue[] row = [kind, token, context];
   return row;
 }
 
@@ -30,7 +27,7 @@ JsValue resolveAllLabelEnd = JS.method2((JsValue _self, JsValue events, JsValue 
     }
     JsValue token = events[index][1];
     JS.call(JS.get(newEvents, "push"), newEvents, events[index]);
-    string typ = jsString(objGet(token, "type"));
+    string typ = jsString(JS.get(token, "type"));
     if (typ == tLabelImage || typ == tLabelLink || typ == tLabelEnd) {
       int offset = 2;
       if (typ == tLabelImage) {
@@ -57,16 +54,16 @@ JsValue resolveToLabelEnd = JS.method2((JsValue _self, JsValue events, JsValue c
       break;
     }
     JsValue token = events[index][1];
-    string typ = jsString(objGet(token, "type"));
+    string typ = jsString(JS.get(token, "type"));
     if (open.truthy()) {
-      if (typ == tLink || (typ == tLabelLink && objGet(token, "_inactive").truthy())) {
+      if (typ == tLink || (typ == tLabelLink && JS.get(token, "_inactive").truthy())) {
         break;
       }
       if (events[index][0] == "enter" && typ == tLabelLink) {
         JS.set(token, "_inactive", true);
       }
     } else if (close.truthy()) {
-      if (events[index][0] == "enter" && (typ == tLabelImage || typ == tLabelLink) && !objGet(token, "_balanced").truthy()) {
+      if (events[index][0] == "enter" && (typ == tLabelImage || typ == tLabelLink) && !JS.get(token, "_balanced").truthy()) {
         open = index;
         if (typ != tLabelLink) {
           offset = 2;
@@ -80,21 +77,21 @@ JsValue resolveToLabelEnd = JS.method2((JsValue _self, JsValue events, JsValue c
   int openI = JS.number(open).toInt();
   int closeI = JS.number(close).toInt();
   string groupType = tImage;
-  if (objGet(events[openI][1], "type") == tLabelLink) {
+  if (JS.get(events[openI][1], "type") == tLabelLink) {
     groupType = tLink;
   }
   JsValue group = JS.object();
   JS.set(group, "type", groupType);
-  JS.set(group, "start", copyPoint(objGet(events[openI][1], "start")));
-  JS.set(group, "end", copyPoint(objGet(events[arrLen(events) - 1][1], "end")));
+  JS.set(group, "start", copyPoint(JS.get(events[openI][1], "start")));
+  JS.set(group, "end", copyPoint(JS.get(events[arrLen(events) - 1][1], "end")));
   JsValue label = JS.object();
   JS.set(label, "type", tLabel);
-  JS.set(label, "start", copyPoint(objGet(events[openI][1], "start")));
-  JS.set(label, "end", copyPoint(objGet(events[closeI][1], "end")));
+  JS.set(label, "start", copyPoint(JS.get(events[openI][1], "start")));
+  JS.set(label, "end", copyPoint(JS.get(events[closeI][1], "end")));
   JsValue text = JS.object();
   JS.set(text, "type", tLabelText);
-  JS.set(text, "start", copyPoint(objGet(events[openI + offset + 2][1], "end")));
-  JS.set(text, "end", copyPoint(objGet(events[closeI - 2][1], "start")));
+  JS.set(text, "start", copyPoint(JS.get(events[openI + offset + 2][1], "end")));
+  JS.set(text, "end", copyPoint(JS.get(events[closeI - 2][1], "start")));
   JsValue media = JS.array();
   JS.call(JS.get(media, "push"), media, ev("enter", group, context));
   JS.call(JS.get(media, "push"), media, ev("enter", label, context));
@@ -102,7 +99,7 @@ JsValue resolveToLabelEnd = JS.method2((JsValue _self, JsValue events, JsValue c
   JsValue textEnter = JS.array();
   JS.call(JS.get(textEnter, "push"), textEnter, ev("enter", text, context));
   media = pushAll(media, textEnter);
-  media = pushAll(media, resolveAll(objGet(objGet(objGet(context, "parser"), "constructs"), "insideSpan")["null"], slice2(events, openI + offset + 4, closeI - 3), context));
+  media = pushAll(media, resolveAll(JS.get(JS.get(JS.get(context, "parser"), "constructs"), "insideSpan")["null"], slice2(events, openI + offset + 4, closeI - 3), context));
   JsValue mid = JS.array();
   JS.call(JS.get(mid, "push"), mid, ev("exit", text, context));
   JS.call(JS.get(mid, "push"), mid, events[closeI - 2]);
@@ -122,10 +119,10 @@ JsValue tokenizeResource = JS.method3((JsValue _self, JsValue effects, JsValue o
 
   JsValue resourceEnd = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cRightParenthesis)) {
-      call1(objGet(effects, "enter"), effects, tResourceMarker);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, tResourceMarker);
-      call1(objGet(effects, "exit"), effects, tResource);
+      call1(JS.get(effects, "enter"), effects, tResourceMarker);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, tResourceMarker);
+      call1(JS.get(effects, "exit"), effects, tResource);
       return ok;
     }
     return call1(nok, undef(), code);
@@ -171,10 +168,10 @@ JsValue tokenizeResource = JS.method3((JsValue _self, JsValue effects, JsValue o
   });
 
   JsValue resourceStart = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tResource);
-    call1(objGet(effects, "enter"), effects, tResourceMarker);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tResourceMarker);
+    call1(JS.get(effects, "enter"), effects, tResource);
+    call1(JS.get(effects, "enter"), effects, tResourceMarker);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tResourceMarker);
     return resourceBefore;
   });
 
@@ -184,10 +181,10 @@ JsValue tokenizeResource = JS.method3((JsValue _self, JsValue effects, JsValue o
 
 JsValue tokenizeReferenceFull = JS.method3((JsValue self, JsValue effects, JsValue ok, JsValue nok) => {
   JsValue referenceFullAfter = JS.method1((JsValue _s, JsValue code) => {
-    JsValue events = objGet(self, "events");
-    string raw = jsString(call1(objGet(self, "sliceSerialize"), self, events[arrLen(events) - 1][1]));
+    JsValue events = JS.get(self, "events");
+    string raw = jsString(call1(JS.get(self, "sliceSerialize"), self, events[arrLen(events) - 1][1]));
     string id = normalizeIdentifier(jsString(JS.call(JS.get(raw, "slice"), raw, 1, -1)));
-    if (includesVal(objGet(objGet(self, "parser"), "defined"), id)) {
+    if (includesVal(JS.get(JS.get(self, "parser"), "defined"), id)) {
       return call1(ok, undef(), code);
     }
     return call1(nok, undef(), code);
@@ -214,20 +211,20 @@ JsValue tokenizeReferenceFull = JS.method3((JsValue self, JsValue effects, JsVal
 JsValue tokenizeReferenceCollapsed = JS.method3((JsValue _self, JsValue effects, JsValue ok, JsValue nok) => {
   JsValue referenceCollapsedOpen = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cRightSquareBracket)) {
-      call1(objGet(effects, "enter"), effects, tReferenceMarker);
-      call1(objGet(effects, "consume"), effects, code);
-      call1(objGet(effects, "exit"), effects, tReferenceMarker);
-      call1(objGet(effects, "exit"), effects, tReference);
+      call1(JS.get(effects, "enter"), effects, tReferenceMarker);
+      call1(JS.get(effects, "consume"), effects, code);
+      call1(JS.get(effects, "exit"), effects, tReferenceMarker);
+      call1(JS.get(effects, "exit"), effects, tReference);
       return ok;
     }
     return call1(nok, undef(), code);
   });
 
   JsValue referenceCollapsedStart = JS.method1((JsValue _s, JsValue code) => {
-    call1(objGet(effects, "enter"), effects, tReference);
-    call1(objGet(effects, "enter"), effects, tReferenceMarker);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tReferenceMarker);
+    call1(JS.get(effects, "enter"), effects, tReference);
+    call1(JS.get(effects, "enter"), effects, tReferenceMarker);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tReferenceMarker);
     return referenceCollapsedOpen;
   });
 
@@ -239,16 +236,16 @@ JsValue referenceFullConstruct = makeConstruct(tokenizeReferenceFull);
 JsValue referenceCollapsedConstruct = makeConstruct(tokenizeReferenceCollapsed);
 
 JsValue tokenizeLabelEnd = JS.method3((JsValue self, JsValue effects, JsValue ok, JsValue nok) => {
-  int index = arrLen(objGet(self, "events"));
+  int index = arrLen(JS.get(self, "events"));
   JsValue labelStart = undef();
   while (true) {
     index = index - 1;
     if (index < 0) {
       break;
     }
-    JsValue token = objGet(self, "events")[index][1];
-    string typ = jsString(objGet(token, "type"));
-    if ((typ == tLabelImage || typ == tLabelLink) && !objGet(token, "_balanced").truthy()) {
+    JsValue token = JS.get(self, "events")[index][1];
+    string typ = jsString(JS.get(token, "type"));
+    if ((typ == tLabelImage || typ == tLabelLink) && !JS.get(token, "_balanced").truthy()) {
       labelStart = token;
       break;
     }
@@ -269,25 +266,25 @@ JsValue tokenizeLabelEnd = JS.method3((JsValue self, JsValue effects, JsValue ok
   });
 
   JsValue referenceNotFull = JS.method1((JsValue _s, JsValue code) => {
-    return call1(call3(objGet(effects, "attempt"), effects, referenceCollapsedConstruct, labelEndOk, labelEndNok), undef(), code);
+    return call1(call3(JS.get(effects, "attempt"), effects, referenceCollapsedConstruct, labelEndOk, labelEndNok), undef(), code);
   });
 
   JsValue after = JS.method1((JsValue _s, JsValue code) => {
     if (codeEq(code, cLeftParenthesis)) {
       JsValue fallback = labelEndNok;
-      if (objGet(st, "defined").truthy()) {
+      if (JS.get(st, "defined").truthy()) {
         fallback = labelEndOk;
       }
-      return call1(call3(objGet(effects, "attempt"), effects, resourceConstruct, labelEndOk, fallback), undef(), code);
+      return call1(call3(JS.get(effects, "attempt"), effects, resourceConstruct, labelEndOk, fallback), undef(), code);
     }
     if (codeEq(code, cLeftSquareBracket)) {
       JsValue fallback = labelEndNok;
-      if (objGet(st, "defined").truthy()) {
+      if (JS.get(st, "defined").truthy()) {
         fallback = referenceNotFull;
       }
-      return call1(call3(objGet(effects, "attempt"), effects, referenceFullConstruct, labelEndOk, fallback), undef(), code);
+      return call1(call3(JS.get(effects, "attempt"), effects, referenceFullConstruct, labelEndOk, fallback), undef(), code);
     }
-    if (objGet(st, "defined").truthy()) {
+    if (JS.get(st, "defined").truthy()) {
       return call1(labelEndOk, undef(), code);
     }
     return call1(labelEndNok, undef(), code);
@@ -297,19 +294,19 @@ JsValue tokenizeLabelEnd = JS.method3((JsValue self, JsValue effects, JsValue ok
     if (!labelStart.truthy()) {
       return call1(nok, undef(), code);
     }
-    if (objGet(labelStart, "_inactive").truthy()) {
+    if (JS.get(labelStart, "_inactive").truthy()) {
       return call1(labelEndNok, undef(), code);
     }
     JsValue range = JS.object();
-    JS.set(range, "start", objGet(labelStart, "end"));
-    JS.set(range, "end", call0(objGet(self, "now"), self));
-    string id = normalizeIdentifier(jsString(call1(objGet(self, "sliceSerialize"), self, range)));
-    JS.set(st, "defined", includesVal(objGet(objGet(self, "parser"), "defined"), id));
-    call1(objGet(effects, "enter"), effects, tLabelEnd);
-    call1(objGet(effects, "enter"), effects, tLabelMarker);
-    call1(objGet(effects, "consume"), effects, code);
-    call1(objGet(effects, "exit"), effects, tLabelMarker);
-    call1(objGet(effects, "exit"), effects, tLabelEnd);
+    JS.set(range, "start", JS.get(labelStart, "end"));
+    JS.set(range, "end", call0(JS.get(self, "now"), self));
+    string id = normalizeIdentifier(jsString(call1(JS.get(self, "sliceSerialize"), self, range)));
+    JS.set(st, "defined", includesVal(JS.get(JS.get(self, "parser"), "defined"), id));
+    call1(JS.get(effects, "enter"), effects, tLabelEnd);
+    call1(JS.get(effects, "enter"), effects, tLabelMarker);
+    call1(JS.get(effects, "consume"), effects, code);
+    call1(JS.get(effects, "exit"), effects, tLabelMarker);
+    call1(JS.get(effects, "exit"), effects, tLabelEnd);
     return after;
   });
 
